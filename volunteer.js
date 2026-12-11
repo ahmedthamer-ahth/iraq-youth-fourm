@@ -1,0 +1,729 @@
+// ================= إعدادات Supabase وبيانات مسار المتطوع =================
+const SUPABASE_URL = 'https://xtwmxfhvhzvkdsyrpnsh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_IQTPfLtfBVJLhltFfi53Ew_0CMedIwx';
+const VOLUNTEER_BUCKET = 'volunteer-photos';
+const FORUM_WA_NUMBER = '9647805726417'; // رقم واتساب الملتقى بصيغة دولية بدون + أو أصفار بالبداية
+
+const FORUM_LOGO_SRC = 'image/logo.png';
+const VOLUNTEER_ACCENT = '#38bdf8';
+
+const VOLUNTEER_ROLES_DATA = {
+
+    'مساعد الرئيس': {
+        description: 'مساعدة الرئيس التنفيذي في مهام الخاصة به بناءا على تكليف الرئيس لأعضاءه لقيام بمهمة معينة و يعتبر قسم جهة مساعدة الرئيس التنفيذي حصراً.',
+    },
+
+    'الإعلام': {
+        description: 'توثيق الجلسات والكلمات والمتحدثين والحضور بعدسة واضحة ولقطات متقنة.'
+    },
+
+    'ميديا': {
+        description: 'فريق الإعلام والتغطية المرئية والتصميم لصناعة محتوى الملتقى أثناء الفعاليات وبعدها.',
+        options: [
+            {
+                value: 'غرافيك ديزاين',
+                label: 'غرافيك ديزاين',
+                note: 'تصميم البوسترات والبطاقات التعريفية والهويات البصرية والمواد الرقمية للملتقى.'
+            },
+            {
+                value: 'مونتاج فيديو',
+                label: 'مونتاج فيديو',
+                note: 'تقطيع ومونتاج وتلوين وإخراج المقاطع المصورة والريلز والتقارير المرئية.'
+            }
+        ]
+    },
+
+    'ترجمة وتدوين': {
+        description: 'توثيق الكلمات والنقاشات بدقة وصياغة محتوى تحريري وترجمة اللغات الأخرى.',
+        options: [
+            {
+                value: 'كتابة وتدوين / Copywriting',
+                label: 'الكتابة والتدوين وصياغة المحتوى (Copywriting)',
+                note: 'كتابة وتدوين ما يُقال أثناء الحدث واختيار العبارات الدقيقة والصياغة التحريرية الاحترافية.'
+            },
+            {
+                value: 'ترجمة ولغات أخرى',
+                label: 'الترجمة واللغات الأخرى',
+                note: 'الترجمة الفورية أو التحريرية والتواصل بلغات أخرى لخدمة الضيوف والمحتوى المتعدد اللغات.'
+            }
+        ]
+    },
+
+    'لوجستي': {
+        description: 'يتولى متطوع اللوجستيات تجهيز قاعة الحدث وترتيبها قبل بدايته، ثم إخلاء القاعة وإرجاعها كما كانت بعد انتهاء الفعالية. كما يستقبل الحضور ويرحّب بهم، ويعمل ضمن فريق اللوجستيات بإشراف وتوجيه مسؤول القسم.',
+        options: []
+    }
+};
+
+// ================= عناصر الواجهة والكانفاس =================
+const canvas = document.getElementById('badgeCanvas');
+const ctx = canvas.getContext('2d');
+
+const fullNameInput = document.getElementById('fullNameInput');
+const ageInput = document.getElementById('ageInput');
+const genderInput = document.getElementById('genderInput');
+const roleCategoryInput = document.getElementById('roleCategoryInput');
+const categoryHintText = document.getElementById('categoryHintText');
+const subRoleContainer = document.getElementById('subRoleContainer');
+const subRoleLabel = document.getElementById('subRoleLabel');
+const subRoleInput = document.getElementById('subRoleInput');
+const subRoleHintText = document.getElementById('subRoleHintText');
+const emailInput = document.getElementById('emailInput');
+const studyStageInput = document.getElementById('studyStageInput');
+const addressInput = document.getElementById('addressInput');
+const phoneInput = document.getElementById('phoneInput');
+const photoInput = document.getElementById('photoInput');
+const photoLabelText = document.getElementById('photoLabelText');
+
+const downloadVolunteerBadgeBtn = document.getElementById('downloadBtn');
+const volunteerForm = document.getElementById('volunteerForm');
+const formMessage = document.getElementById('formMessage');
+
+const zoomInBtn = document.getElementById('zoomInBtn');
+const zoomOutBtn = document.getElementById('zoomOutBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+// ================= حالة الرسم والصورة =================
+let userPhoto = null;
+let selectedPhotoFile = null;
+let logoImg = null;
+let isVolunteerRegistered = false;
+
+const cx = canvas.width / 2;
+const cy = 452;
+const radius = 142;
+
+let offsetX = 0;
+let offsetY = 0;
+let zoom = 1;
+let dragging = false;
+let insideCircle = false;
+let startX = 0;
+let startY = 0;
+
+const logoLoader = new Image();
+logoLoader.onload = () => {
+    logoImg = logoLoader;
+    drawVolunteerBadge(true);
+};
+logoLoader.src = FORUM_LOGO_SRC;
+
+function setStatusMessage(text, type = 'info') {
+    if (!formMessage) return;
+    if (type === 'error') formMessage.style.color = '#f87171';
+    else if (type === 'success') formMessage.style.color = '#4ade80';
+    else formMessage.style.color = VOLUNTEER_ACCENT;
+    formMessage.textContent = text;
+}
+
+function redirectToVolunteerWhatsApp(volunteerData) {
+    if (!formMessage) return;
+    const roleLabel = volunteerData.badge_role_text || volunteerData.role_category || 'متطوع';
+    const text = `مرحباً، أنا ${volunteerData.full_name}، أكملت تسجيلي كمتطوع (${roleLabel}) في ملتقى شباب العراق — الموسم السادس.`;
+    const waUrl = `https://wa.me/${FORUM_WA_NUMBER}?text=${encodeURIComponent(text)}`;
+
+    formMessage.style.color = '#4ade80';
+    formMessage.innerHTML = `
+        <div>تم تأكيد تسجيلك كمتطوع بنجاح! جاري تحويلك إلى واتساب لإرسال رسالة التأكيد...</div>
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-submit" style="display:inline-block;margin-top:10px;width:auto;padding:8px 18px;">
+            فتح واتساب الآن
+        </a>
+    `;
+
+    setTimeout(() => {
+        window.location.href = waUrl;
+    }, 900);
+}
+
+function resetPhotoTransform() {
+    offsetX = 0;
+    offsetY = 0;
+    zoom = 1;
+    drawVolunteerBadge(true);
+}
+
+function getSelectedBadgeRoleText() {
+    const cat = roleCategoryInput.value.trim();
+    const sub = subRoleInput.value.trim();
+    if (!cat) return 'متطوع';
+    if (!sub) return cat;
+    return `${cat} • ${sub}`;
+}
+
+function populateSubRolesForCategory(category) {
+    subRoleInput.innerHTML = '<option value="">اختر الدور الفرعي</option>';
+    subRoleHintText.textContent = '';
+    subRoleHintText.hidden = true;
+
+    const data = VOLUNTEER_ROLES_DATA[category];
+    if (!data) {
+        subRoleContainer.hidden = true;
+        categoryHintText.textContent = '';
+        categoryHintText.hidden = true;
+        return;
+    }
+
+    categoryHintText.textContent = data.description;
+    categoryHintText.hidden = false;
+
+    if (!data.options || data.options.length === 0) {
+        subRoleContainer.hidden = true;
+        return;
+    }
+
+    subRoleLabel.textContent = `اختيارات قسم (${category}):`;
+    data.options.forEach((item) => {
+        const opt = document.createElement('option');
+        opt.value = item.value;
+        opt.textContent = item.label;
+        opt.dataset.note = item.note;
+        subRoleInput.appendChild(opt);
+    });
+
+    subRoleContainer.hidden = false;
+}
+
+function updateSubRoleNote() {
+    const selectedOption = subRoleInput.options[subRoleInput.selectedIndex];
+    const note = selectedOption ? selectedOption.dataset.note : '';
+    if (note) {
+        subRoleHintText.textContent = note;
+        subRoleHintText.hidden = false;
+    } else {
+        subRoleHintText.textContent = '';
+        subRoleHintText.hidden = true;
+    }
+}
+
+// ================= رسم باج المتطوع =================
+function drawVolunteerBadge(includeExternalLogo = true) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const accent = VOLUNTEER_ACCENT;
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#071426');
+    grad.addColorStop(0.55, '#0c213d');
+    grad.addColorStop(1, '#102a4c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, w, 12);
+
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(26, 28, w - 52, h - 54);
+
+    ctx.textAlign = 'center';
+    if (includeExternalLogo && logoImg) {
+        const maxLogoW = 190;
+        const maxLogoH = 350;
+        const logoRatio = logoImg.width / logoImg.height;
+        let logoW = maxLogoW;
+        let logoH = logoW / logoRatio;
+
+        if (logoH > maxLogoH) {
+            logoH = maxLogoH;
+            logoW = logoH * logoRatio;
+        }
+
+        ctx.drawImage(logoImg, (w - logoW) / 2, 34, logoW, logoH);
+    } else {
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w / 2, 112, 46, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.font = '900 28px Cairo';
+        ctx.fillText('IYF', w / 2, 122);
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 36px Cairo';
+    ctx.fillText('ملتقى شباب العراق', w / 2, 224);
+
+    ctx.fillStyle = accent;
+    ctx.font = '800 22px Cairo';
+    ctx.fillText('الموسم السادس • ٢٠٢٦', w / 2, 260);
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(140, 282);
+    ctx.lineTo(w - 140, 282);
+    ctx.stroke();
+
+    const photoCy = 452;
+    const photoR = 142;
+
+    ctx.beginPath();
+    ctx.arc(w / 2, photoCy, photoR + 8, 0, Math.PI * 2);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(w / 2, photoCy, photoR, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+
+    if (userPhoto) {
+        const ratio = userPhoto.width / userPhoto.height;
+        let baseW = photoR * 2;
+        let baseH = photoR * 2;
+        if (ratio > 1) baseW = baseH * ratio;
+        else baseH = baseW / ratio;
+
+        const drawW = baseW * zoom;
+        const drawH = baseH * zoom;
+        ctx.drawImage(
+            userPhoto,
+            (w / 2) - drawW / 2 + offsetX,
+            photoCy - drawH / 2 + offsetY,
+            drawW,
+            drawH
+        );
+    } else {
+        ctx.fillStyle = '#162944';
+        ctx.fillRect((w / 2) - photoR, photoCy - photoR, photoR * 2, photoR * 2);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '700 22px Cairo';
+        ctx.fillText('الصورة الشخصية', w / 2, photoCy + 8);
+    }
+    ctx.restore();
+
+    const badgeRoleText = getSelectedBadgeRoleText();
+    ctx.font = '800 20px Cairo';
+    const measuredW = ctx.measureText(badgeRoleText).width;
+    const pillW = Math.min(w - 110, Math.max(220, measuredW + 52));
+
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect((w / 2) - pillW / 2, 622, pillW, 44, 22);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.fillText(badgeRoleText, w / 2, 651);
+
+    const nameText = fullNameInput.value.trim() || 'الاسم الكامل';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 40px Cairo';
+    ctx.fillText(nameText, w / 2, 722);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.roundRect(54, 774, w - 108, 162, 18);
+    ctx.fill();
+
+    ctx.fillStyle = '#081221';
+    ctx.font = '800 24px Cairo';
+    ctx.fillText('بغداد — قاعة المحطة', w / 2, 826);
+
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(110, 852);
+    ctx.lineTo(w - 110, 852);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.direction = 'ltr';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 20px Cairo';
+    ctx.fillText('@mutatawiei.iq  •  @iraqyouthforum', w / 2, 886);
+    ctx.restore();
+
+    ctx.fillStyle = '#0284c7';
+    ctx.font = '800 18px Cairo';
+    ctx.fillText('بطاقة مشاركة تنظيمية — الموسم السادس', w / 2, 920);
+}
+
+// ================= التحكم بالصورة داخل الدائرة =================
+function getCanvasPoint(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+        x: ((clientX - rect.left) * canvas.width) / rect.width,
+        y: ((clientY - rect.top) * canvas.height) / rect.height
+    };
+}
+
+function isInside(x, y) {
+    return Math.hypot(x - cx, y - cy) <= radius;
+}
+
+canvas.addEventListener('mousedown', (e) => {
+    if (!userPhoto) return;
+    const pt = getCanvasPoint(e.clientX, e.clientY);
+    if (isInside(pt.x, pt.y)) {
+        dragging = true;
+        insideCircle = true;
+        startX = pt.x - offsetX;
+        startY = pt.y - offsetY;
+        canvas.style.cursor = 'grabbing';
+    }
+});
+
+canvas.addEventListener('mousemove', (e) => {
+    if (!userPhoto) return;
+    const pt = getCanvasPoint(e.clientX, e.clientY);
+    const over = isInside(pt.x, pt.y);
+    if (dragging) {
+        offsetX = pt.x - startX;
+        offsetY = pt.y - startY;
+        drawVolunteerBadge(true);
+        return;
+    }
+    insideCircle = over;
+    canvas.style.cursor = over ? 'grab' : 'default';
+});
+
+window.addEventListener('mouseup', () => {
+    dragging = false;
+    canvas.style.cursor = insideCircle && userPhoto ? 'grab' : 'default';
+});
+
+canvas.addEventListener('mouseleave', () => {
+    dragging = false;
+    insideCircle = false;
+    canvas.style.cursor = 'default';
+});
+
+canvas.addEventListener('wheel', (e) => {
+    if (!userPhoto || !insideCircle) return;
+    e.preventDefault();
+    const step = e.deltaY < 0 ? 0.08 : -0.08;
+    zoom = Math.min(3, Math.max(0.5, +(zoom + step).toFixed(2)));
+    drawVolunteerBadge(true);
+}, { passive: false });
+
+canvas.addEventListener('touchstart', (e) => {
+    if (!userPhoto || e.touches.length !== 1) return;
+    const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+    if (isInside(pt.x, pt.y)) {
+        e.preventDefault();
+        dragging = true;
+        insideCircle = true;
+        startX = pt.x - offsetX;
+        startY = pt.y - offsetY;
+    }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+    if (!dragging || !insideCircle || !userPhoto || e.touches.length !== 1) return;
+    e.preventDefault();
+    const pt = getCanvasPoint(e.touches[0].clientX, e.touches[0].clientY);
+    offsetX = pt.x - startX;
+    offsetY = pt.y - startY;
+    drawVolunteerBadge(true);
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => {
+    dragging = false;
+    insideCircle = false;
+});
+
+zoomInBtn.addEventListener('click', () => {
+    if (!userPhoto) return;
+    zoom = Math.min(3, +(zoom + 0.1).toFixed(2));
+    drawVolunteerBadge(true);
+});
+
+zoomOutBtn.addEventListener('click', () => {
+    if (!userPhoto) return;
+    zoom = Math.max(0.5, +(zoom - 0.1).toFixed(2));
+    drawVolunteerBadge(true);
+});
+
+resetBtn.addEventListener('click', resetPhotoTransform);
+
+// ================= أحداث الحقول وتحويل صور الآيفون ورفع الصورة =================
+roleCategoryInput.addEventListener('change', () => {
+    isVolunteerRegistered = false;
+    populateSubRolesForCategory(roleCategoryInput.value);
+    drawVolunteerBadge(true);
+});
+
+subRoleInput.addEventListener('change', () => {
+    isVolunteerRegistered = false;
+    updateSubRoleNote();
+    drawVolunteerBadge(true);
+});
+
+fullNameInput.addEventListener('input', () => {
+    isVolunteerRegistered = false;
+    drawVolunteerBadge(true);
+});
+
+phoneInput.addEventListener('input', function () {
+    isVolunteerRegistered = false;
+    this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11);
+});
+
+async function normalizePhotoFile(file) {
+    const lowerName = (file.name || '').toLowerCase();
+    const isHeic =
+        file.type === 'image/heic' ||
+        file.type === 'image/heif' ||
+        lowerName.endsWith('.heic') ||
+        lowerName.endsWith('.heif');
+
+    if (!isHeic) {
+        return file;
+    }
+
+    if (typeof heic2any === 'function') {
+        setStatusMessage('جاري تحويل صورة الآيفون لتتوافق مع النظام...', 'info');
+        const convertedBlob = await heic2any({
+            blob: file,
+            toType: 'image/jpeg',
+            quality: 0.85
+        });
+        const finalBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+        const baseName = (file.name || 'photo').replace(/\.(heic|heif)$/i, '');
+        setStatusMessage('', 'info');
+        return new File([finalBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
+    }
+
+    return file;
+}
+
+function loadFileToBadge(file) {
+    selectedPhotoFile = file;
+    isVolunteerRegistered = false;
+    photoLabelText.textContent = `الصورة المختارة: ${file.name}`;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+            userPhoto = img;
+            resetPhotoTransform();
+        };
+        img.onerror = () => {
+            userPhoto = null;
+            drawVolunteerBadge(true);
+            setStatusMessage('تعذر معاينة الصورة في المتصفح؛ جرّب صورة بصيغة أخرى.', 'error');
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+photoInput.addEventListener('change', async (e) => {
+    const rawFile = e.target.files[0];
+    if (!rawFile) return;
+
+    try {
+        const normalizedFile = await normalizePhotoFile(rawFile);
+        loadFileToBadge(normalizedFile);
+    } catch (err) {
+        console.error('HEIC conversion error:', err);
+        setStatusMessage('تعذر تحميل الصورة؛ جرّب اختيار صورة بصيغة أخرى.', 'error');
+    }
+});
+
+// ================= رفع صورة المتطوع إلى Supabase Storage =================
+async function uploadVolunteerPhoto(file, phone) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const filePath = `${phone}-${Date.now()}.${ext}`;
+
+    const uploadRes = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/${VOLUNTEER_BUCKET}/${encodeURIComponent(filePath)}`,
+        {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': file.type || 'application/octet-stream'
+            },
+            body: file
+        }
+    );
+
+    if (!uploadRes.ok) {
+        const errText = await uploadRes.text();
+        throw new Error(`UPLOAD_FAILED: ${errText || uploadRes.status}`);
+    }
+
+    return `${SUPABASE_URL}/storage/v1/object/public/${VOLUNTEER_BUCKET}/${encodeURIComponent(filePath)}`;
+}
+
+// ================= التحقق، إرسال التسجيل إلى Supabase، وتحميل الباج =================
+function validateVolunteerForm() {
+    const nameVal = fullNameInput.value.trim();
+    const ageVal = Number(ageInput.value);
+    const genderVal = genderInput.value;
+    const roleCatVal = roleCategoryInput.value;
+    const subRoleVal = subRoleInput.value;
+    const emailVal = emailInput.value.trim();
+    const stageVal = studyStageInput ? studyStageInput.value : 'بكلوريوس';
+    const addressVal = addressInput.value.trim();
+    const phoneVal = phoneInput.value.trim();
+
+    if (!nameVal) {
+        setStatusMessage('يرجى إدخال الاسم الكامل.', 'error');
+        fullNameInput.focus();
+        return null;
+    }
+    if (!ageVal || ageVal < 15 || ageVal > 99) {
+        setStatusMessage('يرجى إدخال عمر صحيح للمتطوع.', 'error');
+        ageInput.focus();
+        return null;
+    }
+    if (!genderVal) {
+        setStatusMessage('يرجى اختيار الجنس.', 'error');
+        genderInput.focus();
+        return null;
+    }
+    if (!roleCatVal) {
+        setStatusMessage('يرجى اختيار الصفة أو القسم التطوعي.', 'error');
+        roleCategoryInput.focus();
+        return null;
+    }
+    const hasSubRoles = VOLUNTEER_ROLES_DATA[roleCatVal]?.options?.length > 0;
+    if (hasSubRoles && !subRoleVal) {
+        setStatusMessage('يرجى اختيار التخصص أو الدور الفرعي.', 'error');
+        subRoleInput.focus();
+        return null;
+    }
+    if (emailVal && !emailVal.includes('@')) {
+        setStatusMessage('يرجى إدخال بريد إلكتروني صحيح.', 'error');
+        emailInput.focus();
+        return null;
+    }
+    if (studyStageInput && !stageVal) {
+        setStatusMessage('يرجى اختيار المرحلة الدراسية.', 'error');
+        studyStageInput.focus();
+        return null;
+    }
+    if (!addressVal) {
+        setStatusMessage('يرجى إدخال العنوان / السكن.', 'error');
+        addressInput.focus();
+        return null;
+    }
+    if (!/^07[0-9]{9}$/.test(phoneVal)) {
+        setStatusMessage('يرجى إدخال رقم هاتف من 11 رقماً يبدأ بـ 07.', 'error');
+        phoneInput.focus();
+        return null;
+    }
+    if (!selectedPhotoFile) {
+        setStatusMessage('يرجى اختيار الصورة الشخصية.', 'error');
+        return null;
+    }
+
+    return {
+        full_name: nameVal,
+        age: ageVal,
+        gender: genderVal,
+        role_category: roleCatVal,
+        sub_role: subRoleVal || null,
+        badge_role_text: getSelectedBadgeRoleText(),
+        email: emailVal || null,
+        study_stage: stageVal,
+        address: addressVal,
+        phone: phoneVal
+    };
+}
+
+function getFriendlyErrorMessage(err) {
+    const raw = String(err?.message || err || '');
+    const lower = raw.toLowerCase();
+
+    if (raw.startsWith('UPLOAD_FAILED:')) {
+        return `فشل رفع الصورة إلى التخزين: ${raw.replace('UPLOAD_FAILED:', '').trim()}`;
+    }
+    if (lower.includes('duplicate key') || lower.includes('23505') || lower.includes('already exists')) {
+        return 'تم التسجيل مسبقاً بهذا الرقم.';
+    }
+    if (lower.includes('violates row-level security') || lower.includes('permission denied') || lower.includes('42501')) {
+        return 'خطأ صلاحيات في قاعدة البيانات (RLS). راجع سياسات الجدول.';
+    }
+    if (lower.includes('violates check constraint') || lower.includes('23514')) {
+        return 'أحد الحقول لا يطابق شروط التحقق في قاعدة البيانات.';
+    }
+    return `حدث خطأ أثناء حفظ البيانات: ${raw || 'تحقق من الاتصال بالإنترنت'}`;
+}
+
+function downloadVolunteerBadgeFile() {
+    const cleanName = (fullNameInput.value.trim() || 'volunteer').replace(/\s+/g, '-');
+    const isFileProtocol = window.location.protocol === 'file:';
+
+    drawVolunteerBadge(!isFileProtocol);
+    try {
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `IYF6-Volunteer-${cleanName}.png`;
+        link.href = dataUrl;
+        link.click();
+    } catch {
+        drawVolunteerBadge(false);
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `IYF6-Volunteer-${cleanName}.png`;
+        link.href = dataUrl;
+        link.click();
+    } finally {
+        drawVolunteerBadge(true);
+    }
+}
+
+volunteerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const volunteerData = validateVolunteerForm();
+    if (!volunteerData) return;
+
+    const submitBtn = volunteerForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    setStatusMessage('جاري إرسال بيانات المتطوع وحفظها...', 'info');
+
+    try {
+        const photoUrl = await uploadVolunteerPhoto(selectedPhotoFile, volunteerData.phone);
+
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/volunteers`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({
+                ...volunteerData,
+                photo_url: photoUrl
+            })
+        });
+
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(errText || `HTTP ${response.status}`);
+        }
+
+        isVolunteerRegistered = true;
+        redirectToVolunteerWhatsApp(volunteerData);
+    } catch (err) {
+        console.error('Supabase volunteer insert error:', err);
+        setStatusMessage(getFriendlyErrorMessage(err), 'error');
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+    }
+});
+
+downloadVolunteerBadgeBtn.addEventListener('click', () => {
+    const volunteerData = validateVolunteerForm();
+    if (!volunteerData) return;
+
+    downloadVolunteerBadgeFile();
+    setStatusMessage(
+        isVolunteerRegistered
+            ? 'تم تحميل بطاقة التطوع بنجاح.'
+            : 'تم التحقق من البيانات وتحميل بطاقة التطوع؛ اضغط "تأكيد التسجيل" لحفظ بياناتك.',
+        'success'
+    );
+});
+
+document.fonts.ready.then(() => drawVolunteerBadge(true));

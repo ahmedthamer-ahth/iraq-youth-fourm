@@ -1,0 +1,1408 @@
+/* ==========================================================================
+   1. المتغيرات والأساسيات العامة
+   ========================================================================== */
+:root {
+    /* متغيرات CSS مخصصة (CSS Custom Properties) */
+    --bg-main: #081221;
+    /* لون الخلفية الرئيسي: أزرق داكن جداً */
+    --bg-surface: #0f1e36;
+    /* لون الأسطح/البطاقات: أزرق داكن */
+    --bg-card: #152949;
+    /* لون البطاقات: أزرق متوسط */
+    --bg-input: #0a1629;
+    /* لون حقول الإدخال: أزرق داكن جداً */
+    --border-soft: rgba(148, 163, 184, 0.2);
+    /* لون الحدود الناعمة: رمادي شفاف */
+    --text-main: #f8fafc;
+    /* لون النص الرئيسي: أبيض gần */
+    --text-dim: #94a3b8;
+    /* لون النص الثانوي/الباهت: رمادي مزرق */
+    --volunteer-color: #38bdf8;
+    /* لون هوية المتطوع: أزرق سماوي */
+    --attendee-color: #f59e0b;
+    /* لون هوية الحضور: ذهبي/برتقالي */
+    --success-color: #4ade80;
+    /* لون النجاح: أخضر فاتح */
+}
+
+* {
+    /* محدد عام لكل العناصر */
+    box-sizing: border-box;
+    /* نموذج الصندوق: الحشوة والحد ضمن العرض/الارتفاع */
+    margin: 0;
+    /* إلغاء الهوامش الافتراضية */
+    padding: 0;
+    /* إلغاء الحشوة الافتراضية */
+    font-family: 'Cairo', sans-serif;
+    /* خط افتراضي: Cairo للعربية */
+}
+
+html {
+    /* إعدادات جذر المستند */
+    scroll-behavior: smooth;
+    /* تمرير سلس للروابط الداخلية */
+}
+
+body {
+    /* تنسيق جسم الصفحة */
+    background-color: var(--bg-main);
+    /* خلفية بلون الرئيسي */
+    color: var(--text-main);
+    /* نص باللون الرئيسي */
+    line-height: 1.65;
+    /* ارتفاع سطر مريح للقراءة */
+    min-height: 100vh;
+    /* ارتفاع أدنى يساوي ارتفاع الشاشة */
+}
+
+.container {
+    /* حاوية مركزية موحدة */
+    width: 92%;
+    /* عرض 92% من الشاشة */
+    max-width: 1160px;
+    /* عرض أقصى 1160px */
+    margin: 0 auto;
+    /* توسيط أفقي */
+}
+
+/* ==========================================================================
+   2. الشريط العلوي (الهيدر والتنقل)
+   ========================================================================== */
+.brand-logo-img {
+    width: 70px; /* حتى يأخذ عرضه الحقيقي بدون فراغات جانبية */
+    height: 70px; /* ارتفاع مناسب للشريط العلوي */
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+}
+
+.navbar {
+    /* شريط التنقل */
+    position: sticky;
+    /* ثابث عند التمرير */
+    top: 0;
+    /* من أعلى الصفحة */
+    z-index: 50;
+    /* طبقة فوق المحتوى */
+    background: rgba(8, 18, 33, 0.94);
+    /* خلفية شبه شفافة مع تمويه */
+    backdrop-filter: blur(10px);
+    /* تأثير تمويه خلفي */
+    border-bottom: 1px solid var(--border-soft);
+    /* حد سفلي ناعم */
+    padding: 14px 0;
+    /* حشوة رأسية */
+}
+
+.nav-inner {
+    /* حاوية داخلية للشريط */
+    display: flex;
+    /* تخطيط مرن */
+    align-items: center;
+    /* توسيط عمودي */
+    justify-content: space-between;
+    /* توزيع: البداية والنهاية */
+    gap: 16px;
+    /* فراغ بين العناصر */
+    flex-wrap: wrap;
+    /* السماح بالالتفاف على الشاشات الصغيرة */
+}
+
+.brand-link {
+    /* رابط العلامة التجارية (الشعار) */
+    display: inline-flex;
+    /* مرن إنلاين */
+    align-items: center;
+    /* توسيط عمودي */
+    gap: 10px;
+    /* فراغ بين النقطة والنص */
+    color: var(--text-main);
+    /* لون نص أبيض */
+    text-decoration: none;
+    /* بدون خط تحت */
+    font-weight: 800;
+    /* خط سميك */
+    font-size: 1rem;
+    /* حجم خط أساسي */
+}
+
+.nav-links {
+    /* قائمة روابط التنقل */
+    display: flex;
+    /* مرن */
+    align-items: center;
+    /* توسيط عمودي */
+    gap: 8px;
+    /* فراغ بين الروابط */
+    flex-wrap: wrap;
+    /* الالتفاف عند الضيق */
+}
+
+.nav-link {
+    /* رابط تنقل فردي */
+    color: var(--text-dim);
+    /* لون نص باهت */
+    text-decoration: none;
+    /* بدون خط تحت */
+    font-size: 0.9rem;
+    /* حجم خط أصغر */
+    font-weight: 700;
+    /* خط سميك */
+    padding: 7px 14px;
+    /* حشوة داخلية */
+    border-radius: 8px;
+    /* زوايا مدورة */
+    transition: 0.2s ease;
+    /* انتقال سلس للخصائص */
+}
+
+.nav-link:hover,
+/* عند التحويم */
+.nav-link.active {
+    /* أو الرابط النشط */
+    color: var(--text-main);
+    /* لون نص أبيض */
+    background: rgba(56, 189, 248, 0.16);
+    /* خلفية زرقاء شفافة */
+}
+
+/* ==========================================================================
+   3. الواجهة الرئيسية والأزرار
+   ========================================================================== */
+.hero-section {
+    /* قسم البطل/الواجهة */
+    padding: 36px 0 18px;
+    /* حشوة رأسية */
+}
+
+.hero-card {
+    /* بطاقة الواجهة الرئيسية */
+    background: linear-gradient(145deg, var(--bg-surface), var(--bg-card));
+    /* تدرج خلفي */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    border-radius: 22px;
+    /* زوايا مدورة كبيرة */
+    padding: 36px 28px;
+    /* حشوة داخلية */
+    text-align: center;
+    /* توسيط نصي */
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    /* ظل عميق */
+}
+
+.tag-pill {
+    /* شارة حبوب/قرص */
+    display: inline-block;
+    /* كتلة إنلاين */
+    font-size: 0.85rem;
+    /* خط صغير */
+    font-weight: 800;
+    /* سميك */
+    color: var(--attendee-color);
+    /* لون ذهبي */
+    background: rgba(245, 158, 11, 0.12);
+    /* خلفية ذهبية شفافة */
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    /* حد ذهبي شفاف */
+    padding: 4px 14px;
+    /* حشوة */
+    border-radius: 999px;
+    /* مستطيل مدور بالكامل (حبة) */
+    margin-bottom: 10px;
+    /* هامش سفلي */
+}
+
+.hero-card h1 {
+    /* عنوان البطاقة الرئيسي */
+    font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+    /* حجم متجاوب */
+    font-weight: 900;
+    /* سميك جداً */
+    margin-bottom: 10px;
+    /* هامش سفلي */
+}
+
+.hero-card>p {
+    /* فقرة الوصف في البطاقة */
+    max-width: 720px;
+    /* عرض أقصى للقراءة المريحة */
+    margin: 0 auto 28px;
+    /* توسيط وهامش سفلي */
+    color: var(--text-dim);
+    /* لون نص باهت */
+}
+
+.role-choice-grid {
+    /* شبكة اختيار الدور (متطوع/حضور) */
+    display: grid;
+    /* شبكة */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* عمودان متساويان */
+    gap: 20px;
+    /* فراغ بين البطاقات */
+    text-align: right;
+    /* محاذاة نص لليمين (العربية) */
+}
+
+.choice-box {
+    /* صندوق خيار فردي */
+    background: var(--bg-input);
+    /* خلفية داكنة */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    border-radius: 18px;
+    /* زوايا مدورة */
+    padding: 24px;
+    /* حشوة */
+    display: flex;
+    /* مرن */
+    flex-direction: column;
+    /* اتجاه عمودي */
+    justify-content: space-between;
+    /* توزيع: بداية ونهاية */
+    gap: 16px;
+    /* فراغ داخلي */
+}
+
+.choice-volunteer {
+    /* صندوق المتطوع: حد علوي أزرق */
+    border-top: 4px solid var(--volunteer-color);
+}
+
+.choice-attendee {
+    /* صندوق الحضور: حد علوي ذهبي */
+    border-top: 4px solid var(--attendee-color);
+}
+
+.choice-box h2 {
+    /* عنوان الصندوق */
+    font-size: 1.35rem;
+    /* حجم خط */
+    font-weight: 800;
+    /* سميك */
+    margin-bottom: 6px;
+    /* هامش سفلي */
+}
+
+.choice-box p {
+    /* وصف الصندوق */
+    color: var(--text-dim);
+    /* لون باهت */
+    font-size: 0.92rem;
+    /* حجم خط */
+}
+
+/* الأزرار */
+.btn {
+    /* زر أساسي مشترك */
+    display: inline-block;
+    /* كتلة إنلاين */
+    text-align: center;
+    /* توسيط نص */
+    text-decoration: none;
+    /* بدون خط تحت */
+    border: none;
+    /* بدون حد */
+    border-radius: 10px;
+    /* زوايا مدورة */
+    padding: 12px 18px;
+    /* حشوة */
+    font-weight: 800;
+    /* سميك */
+    font-size: 0.95rem;
+    /* حجم خط */
+    cursor: pointer;
+    /* مؤشر يد */
+    transition: transform 0.15s ease;
+    /* انتقال للتحويل */
+}
+
+.btn:hover {
+    /* عند التحويم */
+    transform: translateY(-2px);
+    /* رفع بسيط */
+}
+
+.btn-volunteer {
+    /* زر المتطوع */
+    background: var(--volunteer-color);
+    /* خلفية زرقاء سماوية */
+    color: #061322;
+    /* نص داكن جداً */
+    width: 100%;
+    /* عرض كامل */
+}
+
+.btn-attendee {
+    /* زر الحضور */
+    background: var(--attendee-color);
+    /* خلفية ذهبية */
+    color: #1a1103;
+    /* نص داكن جداً */
+    width: 100%;
+    /* عرض كامل */
+}
+
+.btn-download {
+    /* زر تحميل */
+    background: transparent;
+    /* شفاف */
+    color: var(--attendee-color);
+    /* نص ذهبي */
+    border: 1px solid var(--attendee-color);
+    /* حد ذهبي */
+    flex: 1;
+    /* مرن: يملأ المساحة */
+}
+
+.btn-submit {
+    /* زر إرسال (متطوع) */
+    background: var(--volunteer-color);
+    /* خلفية زرقاء */
+    color: #061322;
+    /* نص داكن */
+    flex: 1;
+    /* مرن */
+}
+
+.btn-submit-attendee {
+    /* زر إرسال (حضور) */
+    background: var(--attendee-color);
+    /* خلفية ذهبية */
+    color: #1a1103;
+    /* نص داكن */
+    flex: 1;
+    /* مرن */
+}
+
+/* ==========================================================================
+   4. قسم الملتقيات والمحتوى التعريفي للمتحدثين
+   ========================================================================== */
+.editions-section {
+    /* قسم قائمة الملتقيات */
+    padding: 40px 0 16px;
+    /* حشوة رأسية */
+}
+
+.section-header {
+    /* رأس القسم */
+    margin-bottom: 22px;
+    /* هامش سفلي */
+}
+
+.section-header h2 {
+    /* عنوان القسم */
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    /* حجم متجاوب */
+    font-weight: 900;
+    /* سميك جداً */
+    margin-bottom: 6px;
+    /* هامش سفلي */
+    position: relative;
+    display: inline-block;
+    padding-bottom: 6px;
+}
+
+.section-header p {
+    /* وصف القسم */
+    color: var(--text-dim);
+    /* لون باهت */
+}
+
+.editions-list {
+    /* قائمة الملتقيات */
+    display: flex;
+    /* مرن */
+    flex-direction: column;
+    /* عمودي */
+    gap: 22px;
+    /* فراغ بين البطاقات */
+}
+
+.edition-card {
+    /* بطاقة ملتقى فردية */
+    background: var(--bg-surface);
+    /* خلفية سطح */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    border-radius: 18px;
+    /* زوايا مدورة */
+    padding: 24px;
+    /* حشوة */
+    display: grid;
+    /* شبكة */
+    grid-template-columns: 1.2fr 0.8fr;
+    /* عمودان: نص أوسع، صور أضيق */
+    gap: 22px;
+    /* فراغ بين النص والصور */
+    align-items: start;
+    /* محاذاة بداية */
+}
+
+/* تنسيق بطاقة النسخة الخامسة مع 8 صور عرضية مرتبة */
+.edition-card.edition-five-card {
+    /* بطاقات النسخ 3-5: عمود واحد */
+    grid-template-columns: 1fr;
+    /* عمود واحد */
+}
+
+.edition-card.season-six {
+    /* بطاقة الموسم السادس (غير مستخدمة حالياً) */
+    grid-template-columns: 1fr;
+    /* عمود واحد */
+}
+
+.edition-meta {
+    /* بيانات تعريفية للملتقى */
+    display: flex;
+    /* مرن */
+    gap: 10px;
+    /* فراص بين العناصر */
+    flex-wrap: wrap;
+    /* التفاف */
+    font-size: 0.85rem;
+    /* خط صغير */
+    font-weight: 700;
+    /* سميك */
+    color: var(--volunteer-color);
+    /* لون أزرق سماوي */
+    margin-bottom: 8px;
+    /* هامش سفلي */
+}
+
+.edition-card h3 {
+    /* عنوان البطاقة */
+    font-size: 1.25rem;
+    /* حجم خط */
+    font-weight: 800;
+    /* سميك */
+    margin-bottom: 8px;
+    /* هامش سفلي */
+}
+
+.edition-summary {
+    /* ملخص الملتقى */
+    color: var(--text-dim);
+    /* لون باهت */
+    font-size: 0.92rem;
+    /* حجم خط */
+    margin-bottom: 14px;
+    /* هامش سفلي */
+}
+
+.edition-speakers-box {
+    /* صندوق المتحدثين */
+    background: var(--bg-input);
+    /* خلفية داكنة */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    border-radius: 12px;
+    /* زوايا مدورة */
+    padding: 14px 16px;
+    /* حشوة */
+}
+
+.edition-speakers-box h4 {
+    /* عنوان المتحدثين */
+    font-size: 0.92rem;
+    /* حجم خط */
+    font-weight: 800;
+    /* سميك */
+    color: var(--attendee-color);
+    /* لون ذهبي */
+    margin-bottom: 8px;
+    /* هامش سفلي */
+}
+
+.speakers-inline-list {
+    /* قائمة متحدثين إنلاين */
+    list-style: none;
+    /* بدون علامات */
+    display: grid;
+    /* شبكة */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+    font-size: 0.9rem;
+}
+
+.speakers-inline-list li {
+    background: rgba(255, 255, 255, 0.02);
+    border-right: 3px solid rgba(245, 158, 11, 0.55);
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+/* ==========================================================================
+   5. معرض الصور العام، النسخ السابقة، والموسم السادس
+   ========================================================================== */
+/* عناوين أقسام المعرض داخل بطاقة الموسم السادس */
+.speakers-gallery-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.speakers-gallery-badge {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--volunteer-color);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.speakers-gallery-badge.host-badge {
+    color: var(--attendee-color);
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.4);
+}
+
+.speakers-gallery-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+}
+
+/* إبراز بطاقة عريف المؤتمر (متكرراتها تحت بعض) */
+.host-spotlight-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 300px);
+    justify-content: start;
+}
+
+.season-six .host-spotlight-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.season-six .host-photo-item .host-bio {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    line-height: 1.45;
+}
+
+@media (max-width: 520px) {
+    .host-spotlight-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.host-photo-item {
+    border-color: rgba(245, 158, 11, 0.45);
+}
+
+.season-six .host-photo-item {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.host-photo-item figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+}
+
+.season-six .host-photo-item figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.host-photo-item .role-tag {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--attendee-color);
+}
+
+
+.season-six .host-photo-item .role-tag {
+    display: inline-block;
+    width: fit-content;
+    margin: 0 auto 2px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+/* لون عريف المؤتمر (ذهبي) */
+.season-six .host-photo-item .role-tag.role-host {
+    color: var(--attendee-color);
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.canvas-gesture-tip {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin: 10px 0 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+/* لون كلمة الافتتاح (أزرق سماوي) */
+.season-six .host-photo-item .role-tag.role-opening {
+    color: var(--success-color);
+    background: rgba(74, 222, 128, 0.14);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.host-photo-item strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.season-six .host-photo-item strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.season-six .host-photo-item img {
+    aspect-ratio: 3 / 4;
+    object-position: 50% 12%;
+}
+
+.photo-item {
+    /* عنصر صورة فردي */
+    background: var(--bg-input);
+    /* خلفية داكنة */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    border-radius: 12px;
+    /* زوايا مدورة */
+    overflow: hidden;
+    /* إخفاء الزوائد */
+    display: flex;
+    /* مرن */
+    flex-direction: column;
+    /* عمودي */
+    transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    /* انتقالات */
+}
+
+.edition-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+}
+
+.season-six .photo-item {
+    background: linear-gradient(180deg, rgba(15, 29, 52, 0.95), rgba(8, 18, 33, 0.98));
+    border-radius: 14px;
+}
+
+.photo-item:hover {
+    /* عند التحويم على العنصر */
+    transform: translateY(-4px);
+    /* رفع لأعلى */
+    border-color: rgba(56, 189, 248, 0.55);
+    /* حد أزرق سماوي */
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+    /* ظل عميق */
+}
+
+.photo-item img {
+    /* صورة داخل العنصر */
+    width: 100%;
+    /* عرض كامل */
+    aspect-ratio: 16 / 10;
+    /* نسبة عرضية 16:10 */
+    object-fit: cover;
+    /* تغطية المنطقة مع قص */
+    object-position: center top;
+    /* محاذاة مركزية من الأعلى */
+    display: block;
+    /* كتلة (إزالة فراغ سفلي) */
+    transition: transform 0.35s ease, filter 0.35s ease;
+    /* انتقالات للصورة */
+}
+
+.season-six .photo-item img {
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: 50% 15%;
+}
+
+.photo-item:hover img {
+    /* صورة عند التحويم */
+    transform: scale(1.04);
+    /* تكبير بسيط */
+    filter: brightness(1.06);
+    /* زيادة سطوع */
+}
+
+.photo-item figcaption {
+    /* تسمية توضيحية للصورة */
+    padding: 8px 10px;
+    /* حشوة */
+    font-size: 0.82rem;
+    /* خط صغير */
+    font-weight: 700;
+    /* سميك */
+    color: var(--text-main);
+    /* نص أبيض */
+    text-align: center;
+    /* توسيط */
+}
+
+.season-six .photo-item figcaption {
+    padding: 10px 12px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    background: rgba(10, 22, 41, 0.9);
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.media-five-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    grid-auto-flow: row;
+    gap: 16px;
+}
+
+.season-six .media-five-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 16px;
+}
+
+/* إذا كان عدد الصور 5 (مثل النسخة الثالثة): الصورة الخامسة تمتد لتملأ عرض السطر */
+.media-five-grid:has(.photo-item:nth-child(5):last-child) .photo-item:nth-child(5) {
+    /* إذا الصورة 5 هي الأخيرة */
+    grid-column: 1 / -1;
+    /* تمتد من أول لآخر عمود */
+}
+
+.media-five-grid:has(.photo-item:nth-child(5):last-child) .photo-item:nth-child(5) img {
+    /* صورة الصورة 5 */
+    aspect-ratio: 21 / 8;
+    /* نسبة عرضية عريضة */
+}
+
+/* إذا كان عدد الصور 6 (مثل النسخة الرابعة): آخر صورتين تتوزعان بالتساوي على كامل العرض */
+.media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(5),
+/* الصورة 5 */
+.media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(6) {
+    /* الصورة 6 */
+    grid-column: span 2;
+    /* كل منهما تشغل عمودين */
+}
+
+.media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(5) img,
+/* صورة 5 */
+.media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(6) img {
+    /* صورة 6 */
+    aspect-ratio: 16 / 8;
+    /* نسبة 2:1 */
+}
+
+/* إلغاء التمدد العريض داخل الموسم السادس فقط */
+.season-six .media-five-grid:has(.photo-item:nth-child(5):last-child) .photo-item:nth-child(5),
+.season-six .media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(5),
+.season-six .media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(6) {
+    grid-column: auto;
+}
+
+.season-six .media-five-grid:has(.photo-item:nth-child(5):last-child) .photo-item:nth-child(5) img,
+.season-six .media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(5) img,
+.season-six .media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(6) img {
+    aspect-ratio: 3 / 4;
+}
+
+/* صور مرتبة ومستقيمة: إما طولية أو عرضية */
+.media-portrait-grid {
+    /* شبكة صور طولية (عمودان) */
+    display: grid;
+    /* شبكة */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* عمودان */
+    gap: 12px;
+    /* فراغ */
+}
+
+.media-portrait-grid .photo-slot {
+    /* موضع صورة طولية */
+    aspect-ratio: 3 / 4;
+    /* نسبة 3:4 (طولية) */
+}
+
+.media-landscape-stack {
+    /* عمود صور عرضية */
+    display: grid;
+    /* شبكة */
+    grid-template-columns: 1fr;
+    /* عمود واحد */
+    gap: 12px;
+    /* فراغ */
+}
+
+.media-landscape-stack .photo-slot {
+    /* موضع صورة عرضية */
+    aspect-ratio: 16 / 9;
+    /* نسبة 16:9 (عرضية) */
+}
+
+.photo-slot {
+    /* موضع صورة عام ( placeholder ) */
+    background: linear-gradient(145deg, #102442, #1b365d);
+    /* تدرج أزرق */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    border-radius: 12px;
+    /* زوايا مدورة */
+    padding: 14px;
+    /* حشوة */
+    display: flex;
+    /* مرن */
+    flex-direction: column;
+    /* عمودي */
+    justify-content: flex-end;
+    /* محتوى للأسفل */
+    min-height: 120px;
+    /* ارتفاع أدنى */
+}
+
+.photo-slot span {
+    /* وسم/تصنيف الصورة */
+    font-size: 0.78rem;
+    /* خط صغير جداً */
+    font-weight: 800;
+    /* سميك جداً */
+    color: var(--volunteer-color);
+    /* أزرق سماوي */
+}
+
+.photo-slot strong {
+    /* عنوان الصورة */
+    font-size: 0.88rem;
+    /* خط صغير */
+    color: var(--text-main);
+    /* أبيض */
+}
+
+/* ==========================================================================
+   6. صفحات التسجيل ومعاينة الباج (النماذج والكانفاس)
+   ========================================================================== */
+.register-section {
+    /* قسم التسجيل */
+    padding: 32px 0 20px;
+    /* حشوة رأسية */
+}
+
+.builder-grid {
+    /* شبكة اللوحتين (نموذج + معاينة) */
+    display: grid;
+    /* شبكة */
+    grid-template-columns: 1.15fr 0.85fr;
+    /* نموذج أوسع قليلاً */
+    gap: 24px;
+    /* فراغ */
+    align-items: start;
+    /* محاذاة بداية */
+}
+
+.panel-card {
+    /* بطاقة لوحة */
+    background: var(--bg-surface);
+    /* خلفية سطح */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    border-radius: 18px;
+    /* زوايا مدورة */
+    padding: 24px;
+    /* حشوة */
+}
+
+.panel-header {
+    /* رأس اللوحة */
+    margin-bottom: 18px;
+    /* هامش سفلي */
+}
+
+.panel-header h1 {
+    /* عنوان اللوحة */
+    font-size: 1.45rem;
+    /* حجم خط */
+    font-weight: 900;
+    /* سميك جداً */
+}
+
+.panel-header p,
+/* وصف اللوحة */
+.panel-hint {
+    /* تلميح اللوحة */
+    color: var(--text-dim);
+    /* لون باهت */
+    font-size: 0.9rem;
+    /* حجم خط */
+}
+
+.two-col-fields {
+    /* شبكة حقلين (للنموذج) */
+    display: grid;
+    /* شبكة */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* عمودان */
+    gap: 14px;
+    /* فراغ */
+}
+
+@media (max-width: 900px) {
+
+    /* شاشات ≤ 900px */
+    .two-col-fields {
+        /* حقلين يصبحان عموداً واحداً */
+        grid-template-columns: 1fr;
+        /* عمود واحد */
+    }
+}
+
+.field-group {
+    /* مجموعة حقل نموذج */
+    margin-bottom: 14px;
+    /* هامش سفلي */
+}
+
+.field-group label {
+    /* تسمية الحقل */
+    display: block;
+    /* كتلة (سطر مستقل) */
+    font-size: 0.9rem;
+    /* حجم خط */
+    font-weight: 700;
+    /* سميك */
+    margin-bottom: 6px;
+    /* هامش سفلي */
+}
+
+.field-group input,
+/* حقل إدخال */
+.field-group select {
+    /* قائمة منسدلة */
+    width: 100%;
+    /* عرض كامل */
+    padding: 11px 14px;
+    /* حشوة */
+    border-radius: 10px;
+    /* زوايا مدورة */
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    /* حد رمادي شفاف */
+    background: var(--bg-input);
+    /* خلفية داكنة */
+    color: var(--text-main);
+    /* نص أبيض */
+    font-size: 0.95rem;
+    /* حجم خط */
+    outline: none;
+    /* بدون مخطط تركيز افتراضي */
+}
+
+.field-group input:focus,
+.field-group select:focus {
+    border-color: var(--volunteer-color);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+.field-group:focus-within label {
+    color: var(--volunteer-color);
+}
+
+.field-group input[readonly] {
+    /* حقل للقراءة فقط */
+    color: var(--volunteer-color);
+    /* نص أزرق سماوي */
+    font-weight: 800;
+    /* سميك */
+    opacity: 0.85;
+    /* شفافية خفيفة */
+    cursor: not-allowed;
+    /* مؤشر ممنوع */
+}
+
+/* ==========================================================================
+   إضافات مسار المتطوع: القوائم المتغيرة والشرح المصغر
+   ========================================================================== */
+.choice-volunteer {
+    border-top: 4px solid var(--volunteer-color);
+}
+
+.btn-volunteer {
+    background: var(--volunteer-color);
+    color: #061322;
+    width: 100%;
+}
+
+.btn-submit {
+    background: var(--volunteer-color);
+    color: #061322;
+    flex: 1;
+}
+
+.role-mini-note {
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.06);
+    border-right: 2px solid var(--volunteer-color);
+    color: var(--text-dim);
+    font-size: 0.76rem;
+    line-height: 1.55;
+}
+
+
+.drop-zone {
+    /* منطقة سحب/إفلات للملفات */
+    display: flex;
+    /* مرن */
+    align-items: center;
+    /* توسيط عمودي */
+    justify-content: center;
+    /* توسيط أفقي */
+    padding: 16px;
+    /* حشوة */
+    border: 2px dashed rgba(56, 189, 248, 0.5);
+    /* حد متقطع أزرق */
+    border-radius: 12px;
+    /* زوايا مدورة */
+    background: var(--bg-input);
+    /* خلفية داكنة */
+    color: var(--volunteer-color);
+    /* نص أزرق سماوي */
+    font-weight: 700;
+    /* سميك */
+    font-size: 0.9rem;
+    /* حجم خط */
+    cursor: pointer;
+    /* مؤشر يد */
+    text-align: center;
+    /* توسيط نص */
+}
+
+.form-actions {
+    /* حاوية أزرار الإجراءات */
+    display: flex;
+    /* مرن */
+    gap: 12px;
+    /* فراغ بين الأزرار */
+    margin-top: 18px;
+    /* هامش علوي */
+}
+
+.status-msg {
+    /* رسالة حالة */
+    margin-top: 12px;
+    /* هامش علوي */
+    font-weight: 700;
+    /* سميك */
+    font-size: 0.92rem;
+    /* حجم خط */
+    text-align: center;
+    /* توسيط */
+}
+
+.preview-panel {
+    /* لوحة المعاينة */
+    text-align: center;
+    /* توسيط محتوى */
+}
+
+.badge-frame-box {
+    /* إطار الباج في المعاينة */
+    max-width: 350px;
+    /* عرض أقصى */
+    margin: 14px auto;
+    /* توسيط أفقي مع هامش رأسي */
+    border-radius: 14px;
+    /* زوايا مدورة */
+    overflow: hidden;
+    /* إخفاء الزوائد */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    /* ظل عميق */
+}
+
+#badgeCanvas {
+    /* كانفاس الباج */
+    width: 100%;
+    /* عرض كامل الحاوية */
+    height: auto;
+    /* ارتفاع تلقائي (نسبة) */
+    display: block;
+    /* كتلة (إزالة فراغ سفلي) */
+}
+
+.canvas-controls {
+    /* أدوات تحكم الكانفاس */
+    display: flex;
+    /* مرن */
+    justify-content: center;
+    /* توسيط أفقي */
+    gap: 8px;
+    /* فراغ */
+    flex-wrap: wrap;
+    /* التفاف */
+}
+
+.ctrl-btn {
+    /* زر تحكم */
+    background: var(--bg-input);
+    /* خلفية داكنة */
+    color: var(--text-main);
+    /* نص أبيض */
+    border: 1px solid var(--volunteer-color);
+    /* حد أزرق سماوي */
+    border-radius: 8px;
+    /* زوايا مدورة */
+    padding: 6px 14px;
+    /* حشوة */
+    font-weight: 700;
+    /* سميك */
+    font-size: 0.85rem;
+    /* خط صغير */
+    cursor: pointer;
+    /* مؤشر يد */
+}
+
+/* ==========================================================================
+   7. التذييل (الفوتر) وأيقونات التواصل الاجتماعي
+   ========================================================================== */
+.site-footer {
+    /* تذييل الموقع */
+    margin-top: 44px;
+    /* هامش علوي */
+    border-top: 1px solid var(--border-soft);
+    /* حد علوي ناعم */
+    background: var(--bg-surface);
+    /* خلفية سطح */
+    padding: 28px 0 20px;
+    /* حشوة رأسية */
+}
+
+.footer-grid {
+    /* شبكة التذييل */
+    display: flex;
+    /* مرن */
+    justify-content: space-between;
+    /* توزيع: بداية ونهاية */
+    align-items: center;
+    /* توسيط عمودي */
+    gap: 20px;
+    /* فراغ */
+    flex-wrap: wrap;
+    /* التفاف */
+}
+
+.footer-grid p {
+    /* نص في التذييل */
+    color: var(--text-dim);
+    /* لون باهت */
+    font-size: 0.9rem;
+    /* حجم خط */
+}
+
+/* أيقونات التواصل الاجتماعي في الفوتر */
+.social-links-group {
+    /* مجموعة أيقونات التواصل */
+    display: flex;
+    /* مرن */
+    align-items: center;
+    /* توسيط عمودي */
+    gap: 12px;
+    /* فراغ */
+    flex-wrap: wrap;
+    /* التفاف */
+}
+
+.social-icon-btn {
+    /* زر أيقونة تواصل */
+    width: 44px;
+    /* عرض ثابت */
+    height: 44px;
+    /* ارتفاع ثابت */
+    border-radius: 12px;
+    /* زوايا مدورة */
+    background: var(--bg-input);
+    /* خلفية داكنة */
+    border: 1px solid var(--border-soft);
+    /* حد ناعم */
+    color: var(--text-main);
+    /* لون أيقونة أبيض */
+    display: inline-flex;
+    /* مرن إنلاين */
+    align-items: center;
+    /* توسيط عمودي */
+    justify-content: center;
+    /* توسيط أفقي */
+    text-decoration: none;
+    /* بدون خط تحت */
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    /* انتقالات متعددة */
+}
+
+.social-icon-btn svg {
+    /* أيقونة SVG داخل الزر */
+    width: 20px;
+    /* عرض الأيقونة */
+    height: 20px;
+    /* ارتفاع الأيقونة */
+    fill: currentColor;
+    /* لون التعبئة = لون النص */
+    display: block;
+    /* كتلة */
+}
+
+.social-icon-btn:hover {
+    /* تحويم عام */
+    transform: translateY(-3px);
+    /* رفع لأعلى */
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    /* ظل */
+}
+
+.social-whatsapp:hover {
+    /* واتساب: أخضر */
+    background: #25d366;
+    border-color: #25d366;
+    color: #061322;
+}
+
+.social-instagram:hover {
+    /* إنستغرام: تدرج ألوان */
+    background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
+    border-color: #dd2a7b;
+    color: #ffffff;
+}
+
+.social-facebook:hover {
+    /* فيسبوك: أزرق */
+    background: #1877f2;
+    border-color: #1877f2;
+    color: #ffffff;
+}
+
+.social-youtube:hover {
+    /* يوتيوب: أحمر */
+    background: #ff0000;
+    border-color: #ff0000;
+    color: #ffffff;
+}
+
+.social-x:hover {
+    /* إكس: أبيض */
+    background: #f8fafc;
+    border-color: #f8fafc;
+    color: #081221;
+}
+
+.footer-divider {
+    /* فاصل في التذييل */
+    margin: 0 8px;
+    /* هوامش أفقية */
+    opacity: 0.5;
+    /* شفافية */
+}
+
+.footer-credit {
+    /* اسم المطور */
+    color: var(--volunteer-color);
+    /* أزرق سماوي */
+    font-weight: 800;
+    /* سميك */
+}
+
+.footer-copy {
+    /* حقوق النشر */
+    text-align: center;
+    /* توسيط */
+    color: var(--text-dim);
+    /* لون باهت */
+    font-size: 0.82rem;
+    /* خط صغير */
+    margin-top: 18px;
+    /* هامش علوي */
+}
+
+/* ==========================================================================
+   8. الاستجابة للشاشات المتوسطة والصغيرة (Media Queries)
+   ========================================================================== */
+@media (max-width: 900px) {
+
+    /* شاشات ≤ 900px: تحويل شبكات لعمود واحد */
+    .role-choice-grid,
+    /* خيارات الدور */
+    .builder-grid,
+    /* لوحتا التسجيل */
+    .edition-card,
+    /* بطاقات الملتقيات */
+    .two-col-fields,
+    /* حقول نموذج */
+    .speakers-inline-list {
+        /* قائمة متحدثين */
+        grid-template-columns: 1fr;
+        /* عمود واحد */
+    }
+
+    .media-five-grid {
+        /* شبكة الصور */
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        /* عمودان */
+    }
+
+    .media-five-grid:has(.photo-item:nth-child(5):last-child) .photo-item:nth-child(5),
+    /* صورة 5 */
+    .media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(5),
+    /* صورة 5 */
+    .media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(6) {
+        /* صورة 6 */
+        grid-column: span 1;
+        /* تعود لعمود واحد */
+    }
+
+    .media-five-grid:has(.photo-item:nth-child(5):last-child) .photo-item:nth-child(5) img,
+    /* صورة 5 */
+    .media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(5) img,
+    /* صورة 5 */
+    .media-five-grid:has(.photo-item:nth-child(6):last-child) .photo-item:nth-child(6) img {
+        /* صورة 6 */
+        aspect-ratio: 16 / 10;
+        /* نسبة افتراضية */
+    }
+
+    .season-six .media-five-grid,
+    .season-six .host-spotlight-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+
+    /* شاشات ≤ 520px */
+    .media-five-grid {
+        /* شبكة الصور */
+        grid-template-columns: 1fr;
+        /* عمود واحد */
+    }
+
+    .season-six .media-five-grid,
+    .season-six .host-spotlight-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .season-six .photo-item figcaption {
+        font-size: 0.8rem;
+        padding: 8px;
+    }
+}
