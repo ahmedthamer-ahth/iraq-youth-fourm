@@ -69,14 +69,17 @@ function redirectToAttendeeWhatsApp(attendeeData) {
 
     formMessage.style.color = '#4ade80';
     formMessage.innerHTML = `
-        <div>تم تأكيد تسجيلك كحضور بنجاح! جاري تحويلك إلى واتساب لإرسال رسالة التأكيد...</div>
+        <div>تم تأكيد تسجيلك كحضور بنجاح! تم فتح واتساب في تبويب جديد، ويمكنك أيضاً تحميل بطاقتك من هنا.</div>
         <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-submit-attendee" style="display:inline-block;margin-top:10px;width:auto;padding:8px 18px;">
-            فتح واتساب الآن
+            فتح واتساب في تبويب جديد
         </a>
     `;
 
     setTimeout(() => {
-        window.location.href = waUrl;
+        const newTab = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!newTab) {
+            setStatusMessage('المتصفح منع فتح التبويب تلقائياً؛ اضغط زر "فتح واتساب في تبويب جديد" بالأعلى.', 'info');
+        }
     }, 900);
 }
 
@@ -363,7 +366,7 @@ photoInput.addEventListener('change', (e) => {
     reader.readAsDataURL(file);
 });
 
-// ================= التحقق، إرسال التسجيل إلى Supabase، وتحميل الباج =================
+// ================= التحقق، إرسال التسجيل إلى Supabase، وتحميل الباج كـ PDF فقط =================
 function validateAttendeeForm() {
     const nameVal = fullNameInput.value.trim();
     const ageVal = Number(ageInput.value);
@@ -435,7 +438,7 @@ function getFriendlyAttendeeErrorMessage(err) {
         return 'تم التسجيل مسبقاً بهذا الرقم.';
     }
     if (lower.includes('violates row-level security') || lower.includes('permission denied') || lower.includes('42501')) {
-        return 'خطأ صلاحيات في قاعدة البيانات (RLS). راجع سياسات الجدول.';
+        return 'حدث خطأ في الصلاحيات أثناء حفظ البيانات؛ يرجى التواصل مع الدعم.';
     }
     if (lower.includes('violates check constraint') || lower.includes('23514')) {
         return 'أحد الحقول لا يطابق شروط التحقق في قاعدة البيانات.';
@@ -443,27 +446,98 @@ function getFriendlyAttendeeErrorMessage(err) {
     return `حدث خطأ أثناء حفظ البيانات: ${raw || 'تحقق من الاتصال بالإنترنت'}`;
 }
 
-function downloadAttendeeBadgeFile() {
+function dataUrlToUint8Array(dataUrl) {
+    const base64 = dataUrl.split(',')[1] || '';
+    const binaryStr = atob(base64);
+    const len = binaryStr.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+    }
+    return bytes;
+}
+
+function createSingleImagePdfBlob(jpegDataUrl, pixelWidth, pixelHeight) {
+    const pdfW = +(pixelWidth * 0.75).toFixed(2);
+    const pdfH = +(pixelHeight * 0.75).toFixed(2);
+    const jpegBytes = dataUrlToUint8Array(jpegDataUrl);
+
+    const encoder = new TextEncoder();
+    const s0 = encoder.encode('%PDF-1.4\n');
+    const s1 = encoder.encode('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    const s2 = encoder.encode('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    const s3 = encoder.encode(
+        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW} ${pdfH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+    );
+    const s4a = encoder.encode(
+        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pixelWidth} /Height ${pixelHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+    );
+    const s4b = jpegBytes;
+    const s4c = encoder.encode('\nendstream\nendobj\n');
+
+    const contentStreamStr = `q ${pdfW} 0 0 ${pdfH} 0 0 cm /Im0 Do Q`;
+    const contentBytes = encoder.encode(contentStreamStr);
+    const s5 = encoder.encode(
+        `5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n${contentStreamStr}\nendstream\nendobj\n`
+    );
+
+    const pos1 = s0.length;
+    const pos2 = pos1 + s1.length;
+    const pos3 = pos2 + s2.length;
+    const pos4 = pos3 + s3.length;
+    const pos5 = pos4 + s4a.length + s4b.length + s4c.length;
+    const xrefPos = pos5 + s5.length;
+
+    const pad10 = (n) => String(n).padStart(10, '0');
+    const xref = encoder.encode(
+        `xref\n0 6\n` +
+        `0000000000 65535 f \n` +
+        `${pad10(pos1)} 00000 n \n` +
+        `${pad10(pos2)} 00000 n \n` +
+        `${pad10(pos3)} 00000 n \n` +
+        `${pad10(pos4)} 00000 n \n` +
+        `${pad10(pos5)} 00000 n \n`
+    );
+
+    const trailer = encoder.encode(
+        `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`
+    );
+
+    return new Blob(
+        [s0, s1, s2, s3, s4a, s4b, s4c, s5, xref, trailer],
+        { type: 'application/pdf' }
+    );
+}
+
+function downloadAttendeeBadgePdf(statusPrefix) {
     const cleanName = (fullNameInput.value.trim() || 'attendee').replace(/\s+/g, '-');
+    const pdfFileName = `IYF6-Attendee-${cleanName}.pdf`;
     const isFileProtocol = window.location.protocol === 'file:';
 
     drawAttendeeBadge(!isFileProtocol);
+    let jpegUrl = '';
     try {
-        const dataUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.download = `IYF6-Attendee-${cleanName}.png`;
-        link.href = dataUrl;
-        link.click();
+        jpegUrl = canvas.toDataURL('image/jpeg', 0.95);
     } catch {
         drawAttendeeBadge(false);
-        const dataUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.download = `IYF6-Attendee-${cleanName}.png`;
-        link.href = dataUrl;
-        link.click();
+        jpegUrl = canvas.toDataURL('image/jpeg', 0.95);
     } finally {
         drawAttendeeBadge(true);
     }
+
+    const pdfBlob = createSingleImagePdfBlob(jpegUrl, canvas.width, canvas.height);
+    const pdfUrl = URL.createObjectURL(pdfBlob);
+
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    link.download = pdfFileName;
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setStatusMessage(statusPrefix, 'success');
+    setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
 }
 
 attendeeForm.addEventListener('submit', async (e) => {
@@ -506,13 +580,11 @@ downloadAttendeeBadgeBtn.addEventListener('click', () => {
     const attendeeData = validateAttendeeForm();
     if (!attendeeData) return;
 
-    downloadAttendeeBadgeFile();
-    setStatusMessage(
-        isAttendeeRegistered
-            ? 'تم تحميل بطاقة الحضور بنجاح.'
-            : 'تم التحقق من البيانات وتحميل بطاقة الحضور؛ اضغط "تأكيد التسجيل" لحفظ بياناتك.',
-        'success'
-    );
+    const statusPrefix = isAttendeeRegistered
+        ? 'تم تحميل بطاقة الحضور بنجاح.'
+        : 'تم التحقق من البيانات وتحميل بطاقة الحضور اضغط "تأكيد التسجيل" لحفظ بياناتك.';
+
+    downloadAttendeeBadgePdf(statusPrefix);
 });
 
 document.fonts.ready.then(() => drawAttendeeBadge(true));
