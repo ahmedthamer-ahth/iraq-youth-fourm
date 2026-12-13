@@ -1,4 +1,3 @@
-// ================= إعدادات Supabase وبيانات مسار الحضور =================
 const SUPABASE_URL = 'https://xtwmxfhvhzvkdsyrpnsh.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_IQTPfLtfBVJLhltFfi53Ew_0CMedIwx';
 const FORUM_WA_NUMBER = '9647805726417';
@@ -7,7 +6,6 @@ const FORUM_LOGO_SRC = 'image/logo.png';
 const ATTENDEE_LABEL = 'حضور';
 const ATTENDEE_ACCENT = '#f59e0b';
 
-// ================= عناصر الواجهة والكانفاس =================
 const canvas = document.getElementById('badgeCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -30,7 +28,6 @@ const zoomInBtn = document.getElementById('zoomInBtn');
 const zoomOutBtn = document.getElementById('zoomOutBtn');
 const resetBtn = document.getElementById('resetBtn');
 
-// ================= حالة الرسم والصورة =================
 let userPhoto = null;
 let logoImg = null;
 let isAttendeeRegistered = false;
@@ -64,16 +61,27 @@ function setStatusMessage(text, type = 'info') {
 
 function redirectToAttendeeWhatsApp(attendeeData) {
     if (!formMessage) return;
-    const text = `مرحباً، أنا ${attendeeData.full_name}، أكملت تسجيلي كـ حضور في ملتقى شباب العراق — الموسم السادس.`;
-    const waUrl = `https://wa.me/${FORUM_WA_NUMBER}?text=${encodeURIComponent(text)}`;
+    const text = `مرحباً، أنا ${attendeeData.full_name
+}، أكملت تسجيلي كـ حضور في ملتقى شباب العراق — الموسم السادس.`;
+    const waUrl = `https://wa.me/${FORUM_WA_NUMBER
+}?text=${encodeURIComponent(text)
+}`;
 
     formMessage.style.color = '#4ade80';
-    formMessage.innerHTML = `
-        <div>تم تأكيد تسجيلك كحضور بنجاح! تم فتح واتساب في تبويب جديد، ويمكنك أيضاً تحميل بطاقتك من هنا.</div>
-        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-submit-attendee" style="display:inline-block;margin-top:10px;width:auto;padding:8px 18px;">
-            فتح واتساب في تبويب جديد
-        </a>
-    `;
+    formMessage.textContent = '';
+
+    const notice = document.createElement('div');
+    notice.textContent = 'تم تأكيد تسجيلك كحضور بنجاح! تم فتح واتساب في تبويب جديد، ويمكنك أيضاً تحميل بطاقتك من هنا.';
+
+    const waLink = document.createElement('a');
+    waLink.href = waUrl;
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    waLink.className = 'btn btn-submit-attendee';
+    waLink.style.cssText = 'display:inline-block;margin-top:10px;width:auto;padding:8px 18px;';
+    waLink.textContent = 'فتح واتساب في تبويب جديد';
+
+    formMessage.append(notice, waLink);
 
     setTimeout(() => {
         const newTab = window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -90,7 +98,6 @@ function resetPhotoTransform() {
     drawAttendeeBadge(true);
 }
 
-// ================= رسم باج الحضور =================
 function drawAttendeeBadge(includeExternalLogo = true) {
     const w = canvas.width;
     const h = canvas.height;
@@ -235,7 +242,6 @@ function drawAttendeeBadge(includeExternalLogo = true) {
     ctx.fillText('بطاقة مشاركة رسمية — الموسم السادس', w / 2, 920);
 }
 
-// ================= التحكم بالصورة داخل الدائرة =================
 function getCanvasPoint(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     return {
@@ -333,7 +339,6 @@ zoomOutBtn.addEventListener('click', () => {
 
 resetBtn.addEventListener('click', resetPhotoTransform);
 
-// ================= أحداث الحقول ورفع الصورة =================
 fullNameInput.addEventListener('input', () => {
     isAttendeeRegistered = false;
     drawAttendeeBadge(true);
@@ -348,7 +353,8 @@ photoInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
     isAttendeeRegistered = false;
-    photoLabelText.textContent = `الصورة المختارة: ${file.name}`;
+    photoLabelText.textContent = `الصورة المختارة: ${file.name
+}`;
     const reader = new FileReader();
     reader.onload = (ev) => {
         const img = new Image();
@@ -366,7 +372,6 @@ photoInput.addEventListener('change', (e) => {
     reader.readAsDataURL(file);
 });
 
-// ================= التحقق، إرسال التسجيل إلى Supabase، وتحميل الباج كـ PDF فقط =================
 function validateAttendeeForm() {
     const nameVal = fullNameInput.value.trim();
     const ageVal = Number(ageInput.value);
@@ -379,6 +384,11 @@ function validateAttendeeForm() {
 
     if (!nameVal) {
         setStatusMessage('يرجى إدخال الاسم الكامل.', 'error');
+        fullNameInput.focus();
+        return null;
+    }
+    if (nameVal.length < 3 || nameVal.length > 50) {
+        setStatusMessage('الاسم يجب أن يكون بين 3 و50 حرفاً.', 'error');
         fullNameInput.focus();
         return null;
     }
@@ -412,6 +422,11 @@ function validateAttendeeForm() {
         jobInput.focus();
         return null;
     }
+    if (jobVal.length < 2 || jobVal.length > 80) {
+        setStatusMessage('المهنة يجب أن تكون بين 2 و80 حرفاً.', 'error');
+        jobInput.focus();
+        return null;
+    }
     if (!prevVal) {
         setStatusMessage('يرجى تحديد هل شاركت في نسخة سابقة للملتقى.', 'error');
         previousEditionInput.focus();
@@ -438,12 +453,13 @@ function getFriendlyAttendeeErrorMessage(err) {
         return 'تم التسجيل مسبقاً بهذا الرقم.';
     }
     if (lower.includes('violates row-level security') || lower.includes('permission denied') || lower.includes('42501')) {
-        return 'حدث خطأ في الصلاحيات أثناء حفظ البيانات؛ يرجى التواصل مع الدعم.';
+        return 'تعذّر إتمام التسجيل حالياً. يرجى المحاولة لاحقاً أو التواصل مع الدعم.';
     }
     if (lower.includes('violates check constraint') || lower.includes('23514')) {
-        return 'أحد الحقول لا يطابق شروط التحقق في قاعدة البيانات.';
+        return 'أحد الحقول لا يطابق الشروط المطلوبة. يرجى مراجعة بياناتك.';
     }
-    return `حدث خطأ أثناء حفظ البيانات: ${raw || 'تحقق من الاتصال بالإنترنت'}`;
+
+    return 'تعذّر حفظ البيانات. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.';
 }
 
 function dataUrlToUint8Array(dataUrl) {
@@ -467,18 +483,27 @@ function createSingleImagePdfBlob(jpegDataUrl, pixelWidth, pixelHeight) {
     const s1 = encoder.encode('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
     const s2 = encoder.encode('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
     const s3 = encoder.encode(
-        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW} ${pdfH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW
+} ${pdfH
+}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
     );
     const s4a = encoder.encode(
-        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pixelWidth} /Height ${pixelHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pixelWidth
+} /Height ${pixelHeight
+} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length
+} >>\nstream\n`
     );
     const s4b = jpegBytes;
     const s4c = encoder.encode('\nendstream\nendobj\n');
 
-    const contentStreamStr = `q ${pdfW} 0 0 ${pdfH} 0 0 cm /Im0 Do Q`;
+    const contentStreamStr = `q ${pdfW
+} 0 0 ${pdfH
+} 0 0 cm /Im0 Do Q`;
     const contentBytes = encoder.encode(contentStreamStr);
     const s5 = encoder.encode(
-        `5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n${contentStreamStr}\nendstream\nendobj\n`
+        `5 0 obj\n<< /Length ${contentBytes.length
+} >>\nstream\n${contentStreamStr
+}\nendstream\nendobj\n`
     );
 
     const pos1 = s0.length;
@@ -492,15 +517,21 @@ function createSingleImagePdfBlob(jpegDataUrl, pixelWidth, pixelHeight) {
     const xref = encoder.encode(
         `xref\n0 6\n` +
         `0000000000 65535 f \n` +
-        `${pad10(pos1)} 00000 n \n` +
-        `${pad10(pos2)} 00000 n \n` +
-        `${pad10(pos3)} 00000 n \n` +
-        `${pad10(pos4)} 00000 n \n` +
-        `${pad10(pos5)} 00000 n \n`
+        `${pad10(pos1)
+} 00000 n \n` +
+        `${pad10(pos2)
+} 00000 n \n` +
+        `${pad10(pos3)
+} 00000 n \n` +
+        `${pad10(pos4)
+} 00000 n \n` +
+        `${pad10(pos5)
+} 00000 n \n`
     );
 
     const trailer = encoder.encode(
-        `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`
+        `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos
+}\n%%EOF`
     );
 
     return new Blob(
@@ -511,7 +542,8 @@ function createSingleImagePdfBlob(jpegDataUrl, pixelWidth, pixelHeight) {
 
 function downloadAttendeeBadgePdf(statusPrefix) {
     const cleanName = (fullNameInput.value.trim() || 'attendee').replace(/\s+/g, '-');
-    const pdfFileName = `IYF6-Attendee-${cleanName}.pdf`;
+    const pdfFileName = `IYF6-Attendee-${cleanName
+}.pdf`;
     const isFileProtocol = window.location.protocol === 'file:';
 
     drawAttendeeBadge(!isFileProtocol);
@@ -550,12 +582,14 @@ attendeeForm.addEventListener('submit', async (e) => {
     setStatusMessage('جاري إرسال بيانات الحضور وحفظها...', 'info');
 
     try {
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/attendees`, {
+        const response = await fetch(`${SUPABASE_URL
+}/rest/v1/attendees`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY
+}`,
                 'Prefer': 'return=minimal'
             },
             body: JSON.stringify(attendeeData)
@@ -563,13 +597,14 @@ attendeeForm.addEventListener('submit', async (e) => {
 
         if (!response.ok) {
             const errText = await response.text();
-            throw new Error(errText || `HTTP ${response.status}`);
+            throw new Error(errText || `HTTP ${response.status
+}`);
         }
 
         isAttendeeRegistered = true;
         redirectToAttendeeWhatsApp(attendeeData);
     } catch (err) {
-        console.error('Supabase attendee insert error:', err);
+        console.error('attendee insert failed');
         setStatusMessage(getFriendlyAttendeeErrorMessage(err), 'error');
     } finally {
         if (submitBtn) submitBtn.disabled = false;

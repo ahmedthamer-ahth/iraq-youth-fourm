@@ -5,49 +5,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <title>تسجيل متطوع — ملتقى شباب العراق (الموسم السادس ٢٠٢٦)</title> <!-- عنوان الصفحة يظهر في تبويب المتصفح -->
+    <title>تسجيل متطوع — ملتقى شباب العراق (الموسم السادس ٢٠٢٦)</title>
 
-    <!-- أيقونة الموقع (Favicon) -->
     <link rel="icon" type="image/png" href="image/logo.png">
 
-    <!-- وسوم مشاركة الرابط (Open Graph) -->
     <meta property="og:title" content="ملتقى شباب العراق — الموسم السادس لعام ٢٠٢٦">
     <meta property="og:description"
         content="اختر مسار مشاركتك كمتطوع أو حضور، وتعرّف على أبرز الجلسات والمتحدثين عبر مواسم الملتقى.">
 
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- استيراد خط Cairo من Google Fonts بأوزان متعددة -->
+
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <header class="navbar"> <!-- شريط التنقل العلوي ثابت -->
-        <div class="container nav-inner"> <!-- حاوية مركزية بمرونة للعناصر الداخلية -->
+    <header class="navbar">
+        <div class="container nav-inner">
             <a href="index.html" target="_self" class="brand-link">
                 <img src="image/logo.png" alt="شعار ملتقى شباب العراق" class="brand-logo-img">
                 <span>ملتقى شباب العراق — الموسم السادس لعام ٢٠٢٦</span>
             </a>
 
-            <nav class="nav-links" aria-label="التنقل بين الصفحات"> <!-- قائمة تنقل بأوصاف للوصولية -->
-                <a href="index.html" target="_self" class="nav-link">الرئيسية</a> <!-- رابط للصفحة الرئيسية -->
+            <nav class="nav-links" aria-label="التنقل بين الصفحات">
+                <a href="index.html" target="_self" class="nav-link">الرئيسية</a>
                 <a href="volunteer.html" target="_self" class="nav-link active">تسجيل متطوع</a>
-                <!-- رابط لصفحة تسجيل المتطوعين مع حالة نشط -->
-                <a href="attendee.html" target="_self" class="nav-link">تسجيل حضور</a> <!-- رابط لصفحة تسجيل الحضور -->
-            </nav> <!-- نهاية قائمة التنقل -->
-        </div> <!-- نهاية الحاوية الداخلية -->
-    </header> <!-- نهاية شريط التنقل -->
 
-    <main class="container register-section"> <!-- المحتوى الرئيسي: قسم التسجيل في حاوية مركزية -->
-        <div class="builder-grid"> <!-- شبكة مرنة بلوحتين: نموذج وباج معاينة -->
-            <div class="panel-card"> <!-- بطاقة اللوحة اليسرى: نموذج التسجيل -->
-                <div class="panel-header"> <!-- رأس اللوحة -->
-                    <span class="tag-pill">مسار المتطوع</span> <!-- شارة تعريفية بالمسار -->
-                    <h1>استمارة تسجيل متطوع</h1> <!-- عنوان الاستمارة -->
+                <a href="attendee.html" target="_self" class="nav-link">تسجيل حضور</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container register-section">
+        <div class="builder-grid">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <span class="tag-pill">مسار المتطوع</span>
+                    <h1>استمارة تسجيل متطوع</h1>
                     <p>خطوتك الأولى للانضمام إلى فريق العمل التنظيمي أكمل معلوماتك لتجهيز بطاقة التطوع الرسمية بسهولة.
                     </p>
-                    <!-- وصف مختصر -->
-                </div> <!-- نهاية رأس اللوحة -->
+
+                </div>
 
                 <form id="volunteerForm" novalidate>
                     <div class="field-group">
@@ -137,37 +135,37 @@
                     <p id="formMessage" class="status-msg" role="status"></p>
                 </form>
 
-            </div> <!-- نهاية بطاقة نموذج التسجيل -->
+            </div>
 
-            <div class="panel-card preview-panel"> <!-- بطاقة اللوحة اليمنى: معاينة بطاقة التطوع -->
-                <h3>معاينة بطاقة التطوع</h3> <!-- عنوان المعاينة -->
-                <p class="panel-hint">يتم عرض بطاقة التطوع هنا بعد إكمال المعلومات</p> <!-- تلميح للمستخدم -->
+            <div class="panel-card preview-panel">
+                <h3>معاينة بطاقة التطوع</h3>
+                <p class="panel-hint">يتم عرض بطاقة التطوع هنا بعد إكمال المعلومات</p>
 
-                <div class="badge-frame-box"> <!-- إطار الباج مع ظل وتحديد -->
+                <div class="badge-frame-box">
                     <canvas id="badgeCanvas" width="800" height="1000"></canvas>
-                    <!-- كانفاس رسم الباج: عرض 800، ارتفاع 1000 -->
-                </div> <!-- نهاية إطار الباج -->
+
+                </div>
 
                 <p class="canvas-gesture-tip">اسحب الصورة داخل الدائرة لتحريكها، أو استخدم الأزرار أدناه</p>
-                
-                <div class="canvas-controls"> <!-- أدوات التحكم بالصورة داخل الباج -->
-                    <button type="button" id="zoomInBtn" class="ctrl-btn">تكبير +</button> <!-- زر تكبير الصورة -->
-                    <button type="button" id="zoomOutBtn" class="ctrl-btn">تصغير -</button> <!-- زر تصغير الصورة -->
-                    <button type="button" id="resetBtn" class="ctrl-btn">توسيط</button> <!-- زر إعادة توسيط الصورة -->
-                </div> <!-- نهاية أدوات التحكم -->
-            </div> <!-- نهاية بطاقة معاينة الباج -->
-        </div> <!-- نهاية شبكة اللوحتين -->
-    </main> <!-- نهاية المحتوى الرئيسي -->
 
-    <footer class="site-footer"> <!-- تذييل الموقع -->
-        <div class="container footer-grid"> <!-- حاوية التذييل بشبكة مرنة -->
-            <div> <!-- عمود اسم الملتقى -->
+                <div class="canvas-controls">
+                    <button type="button" id="zoomInBtn" class="ctrl-btn">تكبير +</button>
+                    <button type="button" id="zoomOutBtn" class="ctrl-btn">تصغير -</button>
+                    <button type="button" id="resetBtn" class="ctrl-btn">توسيط</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
                 <h3>ملتقى شباب العراق — الموسم السادس لعام ٢٠٢٦</h3>
             </div>
 
-            <div class="social-links-group" aria-label="حسابات التواصل الاجتماعي"> <!-- مجموعة أيقونات التواصل -->
+            <div class="social-links-group" aria-label="حسابات التواصل الاجتماعي">
                 <a href="https://wa.me/9647805726417" target="_blank" rel="noopener noreferrer"
-                    class="social-icon-btn social-whatsapp" aria-label="واتساب" title="واتساب"> <!-- أيقونة واتساب -->
+                    class="social-icon-btn social-whatsapp" aria-label="واتساب" title="واتساب">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path
                             d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.02c-.25.7-1.43 1.34-1.99 1.42-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.68-.63-2.96-1.28-4.89-4.26-5.04-4.46-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.35.07.12.07.72-.18 1.42z" />
@@ -176,7 +174,7 @@
 
                 <a href="https://www.instagram.com/iraqyouthforum?cnvx=cGVubmFqMXBiZ2U0" target="_blank"
                     rel="noopener noreferrer" class="social-icon-btn social-instagram" aria-label="إنستغرام"
-                    title="إنستغرام"> <!-- أيقونة إنستغرام -->
+                    title="إنستغرام">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path
                             d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
@@ -184,7 +182,7 @@
                 </a>
 
                 <a href="https://www.facebook.com/share/1Cdp6awYfu/" target="_blank" rel="noopener noreferrer"
-                    class="social-icon-btn social-facebook" aria-label="فيسبوك" title="فيسبوك"> <!-- أيقونة فيسبوك -->
+                    class="social-icon-btn social-facebook" aria-label="فيسبوك" title="فيسبوك">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path
                             d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V12H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z" />
@@ -192,7 +190,7 @@
                 </a>
 
                 <a href="https://www.youtube.com/@mutatawiei" target="_blank" rel="noopener noreferrer"
-                    class="social-icon-btn social-youtube" aria-label="يوتيوب" title="يوتيوب"> <!-- أيقونة يوتيوب -->
+                    class="social-icon-btn social-youtube" aria-label="يوتيوب" title="يوتيوب">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path
                             d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.95C17.93 4.78 12 4.78 12 4.78s-5.93 0-7.64.46a2.75 2.75 0 0 0-1.94 1.95A28.7 28.7 0 0 0 2 12a28.7 28.7 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.95c1.71.46 7.64.46 7.64.46s5.93 0 7.64-.46a2.75 2.75 0 0 0 1.94-1.95A28.7 28.7 0 0 0 22 12a28.7 28.7 0 0 0-.42-4.81zM10 15.1V8.9l5.2 3.1-5.2 3.1z" />
@@ -200,23 +198,23 @@
                 </a>
 
                 <a href="https://x.com/mutatawiei" target="_blank" rel="noopener noreferrer"
-                    class="social-icon-btn social-x" aria-label="إكس" title="إكس"> <!-- أيقونة إكس -->
+                    class="social-icon-btn social-x" aria-label="إكس" title="إكس">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path
                             d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                     </svg>
                 </a>
 
-            </div> <!-- نهاية مجموعة أيقونات التواصل -->
-        </div> <!-- نهاية حاوية التذييل -->
+            </div>
+        </div>
 
         <p class="footer-copy">تنظيم فريق متطوعي طلاب المدارس &copy; 2026 <span class="footer-divider">•</span>صُمم
             وطُوّر
-            بواسطة<strong class="footer-credit">أحمد ثامر</strong></p> <!-- حقوق النشر ومطور الموقع -->
-    </footer> <!-- نهاية التذييل -->
+            بواسطة<strong class="footer-credit">أحمد ثامر</strong></p>
+    </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
-    <script src="volunteer.js"></script> <!-- ربط سكريبت صفحة المتطوع -->
-</body> <!-- نهاية جسم الصفحة -->
+    <script src="js/heic2any.min.js"></script>
+    <script src="volunteer.js"></script>
+</body>
 
-</html> <!-- نهاية مستند HTML -->
+</html>

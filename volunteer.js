@@ -1,8 +1,109 @@
-// ================= إعدادات Supabase وبيانات مسار المتطوع =================
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("form");
+  const container = form
+    ? form.parentElement
+    : document.querySelector("main") || document.body;
+
+  if (!container) return;
+
+  // نحاول التقاط رابط صفحة الحضور من شريط التنقل إن وجد، وإلا نستخدم attendee.html
+  const attendeeNavLink = document.querySelector('a[href*="attendee"]');
+  const attendeeHref = attendeeNavLink
+    ? attendeeNavLink.getAttribute("href")
+    : "attendee.html";
+
+  container.innerHTML = `
+    <section
+      aria-label="إغلاق تسجيل المتطوعين"
+      style="
+        max-width: 680px;
+        margin: 48px auto;
+        padding: 40px 32px;
+        background: linear-gradient(180deg, rgba(15, 34, 61, 0.94) 0%, rgba(9, 22, 41, 0.98) 100%);
+        border: 1px solid rgba(56, 189, 248, 0.25);
+        border-radius: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        text-align: center;
+        direction: rtl;
+        font-family: inherit;
+        backdrop-filter: blur(12px);
+      "
+    >
+      <div
+        style="
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 16px;
+          margin-bottom: 22px;
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.2px;
+          color: #7dd3fc;
+          background: rgba(14, 165, 233, 0.12);
+          border: 1px solid rgba(125, 211, 252, 0.28);
+          border-radius: 999px;
+          font-family: inherit;
+        "
+      >
+        <span>تسجيل التطوع مغلق حالياً</span>
+      </div>
+
+      <h1
+        style="
+          font-size: clamp(21px, 2.6vw, 28px);
+          line-height: 1.75;
+          font-weight: 700;
+          color: #ffffff;
+          margin: 0 auto 30px auto;
+          max-width: 560px;
+          font-family: inherit;
+        "
+      >
+        تم اغلاق التسجيل كمتطوع ' شكرا جزيلا لك نلتقي في موسم جديد لعام جديد ' لكن لازال بأمكانكم التسجيل كحضور ... أهلا وسهلا
+      </h1>
+
+      <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a
+          href="${attendeeHref}"
+          style="
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 28px;
+            background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 14px;
+            text-decoration: none;
+            font-family: inherit;
+            box-shadow: 0 10px 24px rgba(14, 165, 233, 0.28);
+            border: 1px solid rgba(186, 230, 253, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+          "
+          onmouseover="this.style.transform='translateY(-2px)'; this.style.filter='brightness(1.06)';"
+          onmouseout="this.style.transform='translateY(0)'; this.style.filter='brightness(1)';"
+        >
+          <span>التسجيل كحضور الآن</span>
+          <span aria-hidden="true">←</span>
+        </a>
+      </div>
+    </section>
+  `;
+});
+
+function handleVolunteerSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  return false;
+}
+
 const SUPABASE_URL = 'https://xtwmxfhvhzvkdsyrpnsh.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_IQTPfLtfBVJLhltFfi53Ew_0CMedIwx';
 const VOLUNTEER_BUCKET = 'volunteer-photos';
-const FORUM_WA_NUMBER = '9647805726417'; // رقم واتساب الملتقى بصيغة دولية بدون + أو أصفار بالبداية
+const FORUM_WA_NUMBER = '9647805726417';
 
 const FORUM_LOGO_SRC = 'image/logo.png';
 const VOLUNTEER_ACCENT = '#38bdf8';
@@ -55,7 +156,6 @@ const VOLUNTEER_ROLES_DATA = {
     }
 };
 
-// ================= عناصر الواجهة والكانفاس =================
 const canvas = document.getElementById('badgeCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -83,7 +183,6 @@ const zoomInBtn = document.getElementById('zoomInBtn');
 const zoomOutBtn = document.getElementById('zoomOutBtn');
 const resetBtn = document.getElementById('resetBtn');
 
-// ================= حالة الرسم والصورة =================
 let userPhoto = null;
 let selectedPhotoFile = null;
 let logoImg = null;
@@ -119,16 +218,28 @@ function setStatusMessage(text, type = 'info') {
 function redirectToVolunteerWhatsApp(volunteerData) {
     if (!formMessage) return;
     const roleLabel = volunteerData.badge_role_text || volunteerData.role_category || 'متطوع';
-    const text = `مرحباً، أنا ${volunteerData.full_name}، أكملت تسجيلي كمتطوع (${roleLabel}) في ملتقى شباب العراق — الموسم السادس.`;
-    const waUrl = `https://wa.me/${FORUM_WA_NUMBER}?text=${encodeURIComponent(text)}`;
+    const text = `مرحباً، أنا ${volunteerData.full_name
+}، أكملت تسجيلي كمتطوع (${roleLabel
+}) في ملتقى شباب العراق — الموسم السادس.`;
+    const waUrl = `https://wa.me/${FORUM_WA_NUMBER
+}?text=${encodeURIComponent(text)
+}`;
 
     formMessage.style.color = '#4ade80';
-    formMessage.innerHTML = `
-        <div>تم تأكيد تسجيلك كمتطوع بنجاح! تم فتح واتساب في تبويب جديد، ويمكنك أيضاً تحميل بطاقتك من هنا.</div>
-        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-submit" style="display:inline-block;margin-top:10px;width:auto;padding:8px 18px;">
-            فتح واتساب في تبويب جديد
-        </a>
-    `;
+    formMessage.textContent = '';
+
+    const notice = document.createElement('div');
+    notice.textContent = 'تم تأكيد تسجيلك كمتطوع بنجاح! تم فتح واتساب في تبويب جديد، ويمكنك أيضاً تحميل بطاقتك من هنا.';
+
+    const waLink = document.createElement('a');
+    waLink.href = waUrl;
+    waLink.target = '_blank';
+    waLink.rel = 'noopener noreferrer';
+    waLink.className = 'btn btn-submit';
+    waLink.style.cssText = 'display:inline-block;margin-top:10px;width:auto;padding:8px 18px;';
+    waLink.textContent = 'فتح واتساب في تبويب جديد';
+
+    formMessage.append(notice, waLink);
 
     setTimeout(() => {
         const newTab = window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -150,7 +261,9 @@ function getSelectedBadgeRoleText() {
     const sub = subRoleInput.value.trim();
     if (!cat) return 'متطوع';
     if (!sub) return cat;
-    return `${cat} • ${sub}`;
+    return `${cat
+} • ${sub
+}`;
 }
 
 function populateSubRolesForCategory(category) {
@@ -174,7 +287,8 @@ function populateSubRolesForCategory(category) {
         return;
     }
 
-    subRoleLabel.textContent = `اختيارات قسم (${category}):`;
+    subRoleLabel.textContent = `اختيارات قسم (${category
+}):`;
     data.options.forEach((item) => {
         const opt = document.createElement('option');
         opt.value = item.value;
@@ -198,7 +312,6 @@ function updateSubRoleNote() {
     }
 }
 
-// ================= رسم باج المتطوع =================
 function drawVolunteerBadge(includeExternalLogo = true) {
     const w = canvas.width;
     const h = canvas.height;
@@ -347,7 +460,6 @@ function drawVolunteerBadge(includeExternalLogo = true) {
     ctx.fillText('بطاقة مشاركة تنظيمية — الموسم السادس', w / 2, 920);
 }
 
-// ================= التحكم بالصورة داخل الدائرة =================
 function getCanvasPoint(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     return {
@@ -445,7 +557,6 @@ zoomOutBtn.addEventListener('click', () => {
 
 resetBtn.addEventListener('click', resetPhotoTransform);
 
-// ================= أحداث الحقول وتحويل صور الآيفون ورفع الصورة =================
 roleCategoryInput.addEventListener('change', () => {
     isVolunteerRegistered = false;
     populateSubRolesForCategory(roleCategoryInput.value);
@@ -490,7 +601,8 @@ async function normalizePhotoFile(file) {
         const finalBlob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
         const baseName = (file.name || 'photo').replace(/\.(heic|heif)$/i, '');
         setStatusMessage('', 'info');
-        return new File([finalBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
+        return new File([finalBlob], `${baseName
+}.jpg`, { type: 'image/jpeg' });
     }
 
     return file;
@@ -499,7 +611,8 @@ async function normalizePhotoFile(file) {
 function loadFileToBadge(file) {
     selectedPhotoFile = file;
     isVolunteerRegistered = false;
-    photoLabelText.textContent = `الصورة المختارة: ${file.name}`;
+    photoLabelText.textContent = `الصورة المختارة: ${file.name
+}`;
     const reader = new FileReader();
     reader.onload = (ev) => {
         const img = new Image();
@@ -530,33 +643,59 @@ photoInput.addEventListener('change', async (e) => {
     }
 });
 
-// ================= رفع صورة المتطوع إلى Supabase Storage =================
-async function uploadVolunteerPhoto(file, phone) {
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-    const filePath = `${phone}-${Date.now()}.${ext}`;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+
+function makeObjectName(ext) {
+    const id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : `${Date.now().toString(16)
+}-${Math.random().toString(16).slice(2, 10)
+}`;
+    return `${id
+}.${ext
+}`;
+}
+
+async function uploadVolunteerPhoto(file) {
+    if (!file) throw new Error('PHOTO_MISSING');
+    if (file.size > MAX_PHOTO_BYTES) throw new Error('PHOTO_TOO_LARGE');
+
+    const type = (file.type || '').toLowerCase();
+    if (type && !ALLOWED_PHOTO_TYPES.includes(type)) throw new Error('PHOTO_BAD_TYPE');
+
+    const extMap = {
+        'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
+        'image/heic': 'heic', 'image/heif': 'heif'
+    };
+    const ext = extMap[type] || (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const filePath = makeObjectName(ext);
 
     const uploadRes = await fetch(
-        `${SUPABASE_URL}/storage/v1/object/${VOLUNTEER_BUCKET}/${encodeURIComponent(filePath)}`,
+        `${SUPABASE_URL
+}/storage/v1/object/${VOLUNTEER_BUCKET
+}/${encodeURIComponent(filePath)
+}`,
         {
             method: 'POST',
             headers: {
                 'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'Content-Type': file.type || 'application/octet-stream'
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY
+}`,
+                'Content-Type': type || 'application/octet-stream'
             },
             body: file
         }
     );
 
     if (!uploadRes.ok) {
-        const errText = await uploadRes.text();
-        throw new Error(`UPLOAD_FAILED: ${errText || uploadRes.status}`);
+        throw new Error(`UPLOAD_FAILED:${uploadRes.status
+}`);
     }
 
-    return `${SUPABASE_URL}/storage/v1/object/public/${VOLUNTEER_BUCKET}/${encodeURIComponent(filePath)}`;
+    return filePath;
 }
 
-// ================= التحقق، إرسال التسجيل إلى Supabase، وتحميل الباج كـ PDF فقط =================
 function validateVolunteerForm() {
     const nameVal = fullNameInput.value.trim();
     const ageVal = Number(ageInput.value);
@@ -570,6 +709,11 @@ function validateVolunteerForm() {
 
     if (!nameVal) {
         setStatusMessage('يرجى إدخال الاسم الكامل.', 'error');
+        fullNameInput.focus();
+        return null;
+    }
+    if (nameVal.length < 3 || nameVal.length > 50) {
+        setStatusMessage('الاسم يجب أن يكون بين 3 و50 حرفاً.', 'error');
         fullNameInput.focus();
         return null;
     }
@@ -594,8 +738,13 @@ function validateVolunteerForm() {
         subRoleInput.focus();
         return null;
     }
-    if (emailVal && !emailVal.includes('@')) {
+    if (emailVal && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(emailVal)) {
         setStatusMessage('يرجى إدخال بريد إلكتروني صحيح.', 'error');
+        emailInput.focus();
+        return null;
+    }
+    if (emailVal.length > 100) {
+        setStatusMessage('البريد الإلكتروني طويل جداً.', 'error');
         emailInput.focus();
         return null;
     }
@@ -606,6 +755,11 @@ function validateVolunteerForm() {
     }
     if (!addressVal) {
         setStatusMessage('يرجى إدخال العنوان / السكن.', 'error');
+        addressInput.focus();
+        return null;
+    }
+    if (addressVal.length < 2 || addressVal.length > 150) {
+        setStatusMessage('العنوان يجب أن يكون بين 2 و150 حرفاً.', 'error');
         addressInput.focus();
         return null;
     }
@@ -638,18 +792,25 @@ function getFriendlyErrorMessage(err) {
     const lower = raw.toLowerCase();
 
     if (raw.startsWith('UPLOAD_FAILED:')) {
-        return `فشل رفع الصورة إلى التخزين: ${raw.replace('UPLOAD_FAILED:', '').trim()}`;
+        return 'تعذّر رفع الصورة. تحقّق من حجمها ونوعها وحاول مرة أخرى.';
+    }
+    if (raw === 'PHOTO_TOO_LARGE') {
+        return 'حجم الصورة كبير جداً. الحد الأقصى 5 ميجابايت.';
+    }
+    if (raw === 'PHOTO_BAD_TYPE') {
+        return 'صيغة الصورة غير مدعومة. استخدم JPG أو PNG أو WEBP أو HEIC.';
     }
     if (lower.includes('duplicate key') || lower.includes('23505') || lower.includes('already exists')) {
         return 'تم التسجيل مسبقاً بهذا الرقم.';
     }
     if (lower.includes('violates row-level security') || lower.includes('permission denied') || lower.includes('42501')) {
-        return 'حدث خطأ في الصلاحيات أثناء حفظ البيانات؛ يرجى التواصل مع الدعم.';
+        return 'تعذّر إتمام التسجيل حالياً. يرجى المحاولة لاحقاً أو التواصل مع الدعم.';
     }
     if (lower.includes('violates check constraint') || lower.includes('23514')) {
-        return 'أحد الحقول لا يطابق شروط التحقق في قاعدة البيانات.';
+        return 'أحد الحقول لا يطابق الشروط المطلوبة. يرجى مراجعة بياناتك.';
     }
-    return `حدث خطأ أثناء حفظ البيانات: ${raw || 'تحقق من الاتصال بالإنترنت'}`;
+
+    return 'تعذّر حفظ البيانات. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.';
 }
 
 function dataUrlToUint8Array(dataUrl) {
@@ -673,18 +834,27 @@ function createSingleImagePdfBlob(jpegDataUrl, pixelWidth, pixelHeight) {
     const s1 = encoder.encode('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
     const s2 = encoder.encode('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
     const s3 = encoder.encode(
-        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW} ${pdfH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
+        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW
+} ${pdfH
+}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`
     );
     const s4a = encoder.encode(
-        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pixelWidth} /Height ${pixelHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+        `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pixelWidth
+} /Height ${pixelHeight
+} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length
+} >>\nstream\n`
     );
     const s4b = jpegBytes;
     const s4c = encoder.encode('\nendstream\nendobj\n');
 
-    const contentStreamStr = `q ${pdfW} 0 0 ${pdfH} 0 0 cm /Im0 Do Q`;
+    const contentStreamStr = `q ${pdfW
+} 0 0 ${pdfH
+} 0 0 cm /Im0 Do Q`;
     const contentBytes = encoder.encode(contentStreamStr);
     const s5 = encoder.encode(
-        `5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n${contentStreamStr}\nendstream\nendobj\n`
+        `5 0 obj\n<< /Length ${contentBytes.length
+} >>\nstream\n${contentStreamStr
+}\nendstream\nendobj\n`
     );
 
     const pos1 = s0.length;
@@ -698,15 +868,21 @@ function createSingleImagePdfBlob(jpegDataUrl, pixelWidth, pixelHeight) {
     const xref = encoder.encode(
         `xref\n0 6\n` +
         `0000000000 65535 f \n` +
-        `${pad10(pos1)} 00000 n \n` +
-        `${pad10(pos2)} 00000 n \n` +
-        `${pad10(pos3)} 00000 n \n` +
-        `${pad10(pos4)} 00000 n \n` +
-        `${pad10(pos5)} 00000 n \n`
+        `${pad10(pos1)
+} 00000 n \n` +
+        `${pad10(pos2)
+} 00000 n \n` +
+        `${pad10(pos3)
+} 00000 n \n` +
+        `${pad10(pos4)
+} 00000 n \n` +
+        `${pad10(pos5)
+} 00000 n \n`
     );
 
     const trailer = encoder.encode(
-        `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`
+        `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos
+}\n%%EOF`
     );
 
     return new Blob(
@@ -717,7 +893,8 @@ function createSingleImagePdfBlob(jpegDataUrl, pixelWidth, pixelHeight) {
 
 function downloadVolunteerBadgePdf(statusPrefix) {
     const cleanName = (fullNameInput.value.trim() || 'volunteer').replace(/\s+/g, '-');
-    const pdfFileName = `IYF6-Volunteer-${cleanName}.pdf`;
+    const pdfFileName = `IYF6-Volunteer-${cleanName
+}.pdf`;
     const isFileProtocol = window.location.protocol === 'file:';
 
     drawVolunteerBadge(!isFileProtocol);
@@ -756,31 +933,34 @@ volunteerForm.addEventListener('submit', async (e) => {
     setStatusMessage('جاري إرسال بيانات المتطوع وحفظها...', 'info');
 
     try {
-        const photoUrl = await uploadVolunteerPhoto(selectedPhotoFile, volunteerData.phone);
+        const photoPath = await uploadVolunteerPhoto(selectedPhotoFile);
 
-        const response = await fetch(`${SUPABASE_URL}/rest/v1/volunteers`, {
+        const response = await fetch(`${SUPABASE_URL
+}/rest/v1/volunteers`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY
+}`,
                 'Prefer': 'return=minimal'
             },
             body: JSON.stringify({
                 ...volunteerData,
-                photo_url: photoUrl
+                photo_url: photoPath
             })
         });
 
         if (!response.ok) {
             const errText = await response.text();
-            throw new Error(errText || `HTTP ${response.status}`);
+            throw new Error(errText || `HTTP ${response.status
+}`);
         }
 
         isVolunteerRegistered = true;
         redirectToVolunteerWhatsApp(volunteerData);
     } catch (err) {
-        console.error('Supabase volunteer insert error:', err);
+        console.error('volunteer insert failed');
         setStatusMessage(getFriendlyErrorMessage(err), 'error');
     } finally {
         if (submitBtn) submitBtn.disabled = false;
